@@ -1,0 +1,16 @@
+{
+  "task": "asthma",
+  "columns": [
+    "asthma"
+  ],
+  "val_auc": 0.7377718700806374,
+  "val_auc_per_col": [
+    0.7377718700806374
+  ],
+  "baseline_auc": 0.7187864769064372,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 23011,
+  "n_val": 5629,
+  "n_external": 0
+}

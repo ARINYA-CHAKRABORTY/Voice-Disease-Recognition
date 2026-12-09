@@ -1,0 +1,16 @@
+{
+  "task": "dysarthria",
+  "columns": [
+    "dysarthria"
+  ],
+  "val_auc": 0.9998760016077033,
+  "val_auc_per_col": [
+    0.9998760016077033
+  ],
+  "baseline_auc": 0.9986407516135061,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 24596,
+  "n_val": 3687,
+  "n_external": 0
+}

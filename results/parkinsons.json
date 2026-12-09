@@ -1,0 +1,16 @@
+{
+  "task": "parkinsons",
+  "columns": [
+    "parkinsons"
+  ],
+  "val_auc": 0.9989902389767755,
+  "val_auc_per_col": [
+    0.9989902389767755
+  ],
+  "baseline_auc": 0.9991585324806462,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 25306,
+  "n_val": 2977,
+  "n_external": 0
+}

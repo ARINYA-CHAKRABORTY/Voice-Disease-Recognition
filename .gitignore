@@ -1,0 +1,15 @@
+# Voice samples / raw audio downloads
+data/raw/
+
+# Extracted WavLM feature tensors & caches
+feats/
+
+# Local Python environment & model/dataset download caches
+.venv/
+.cache/
+
+# Python bytecode & temporary files
+__pycache__/
+*.py[cod]
+*.tmp
+*.part

@@ -1,0 +1,50 @@
+# Chronological pipeline commands (run from inside speech-disease/)
+
+# 1. Create virtual environment & install dependencies
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+
+# 2. Prepare MDVR-KCL + TORGO into one output folder (data/raw/combined/) + data/meta.csv
+python src/prepare_data.py
+# Optional balanced run (caps TORGO to 60 clips per speaker instead of all ~17.6k clips):
+# python src/prepare_data.py --torgo-max-per-patient 60
+
+# 3. Prepare Coswara-Data into data/raw/coswara/ and append to the same data/meta.csv
+python src/prepare_coswara.py --max-dates 3
+# Or download the full Coswara dataset (resumable across all 43 dates):
+# python src/prepare_coswara.py
+
+# 4. Extract frozen WavLM frames once (safe to re-run if you append more rows later)
+python src/extract.py
+# Optional 5x smaller disk usage:
+# python src/extract.py --pool 5
+
+# 5. Train Stage 1 (category head: neuro / respiratory)
+python src/train1.py
+# Optional external-dataset test on neuro category:
+# python src/train1.py --holdout torgo
+
+# 6. Train Stage 2 (one disease head per run)
+python src/train2.py parkinsons
+python src/train2.py dysarthria
+python src/train2.py covid19
+python src/train2.py asthma
+# Additional Coswara respiratory heads (when full Coswara is prepared):
+# python src/train2.py cld
+# python src/train2.py pneumonia
+
+# 7. Run inference on a single audio file
+python src/infer.py path/to/recording.wav
+# Or run every Stage 2 head regardless of Stage 1 gate:
+# python src/infer.py path/to/recording.wav --all
+
+python src/train2.py asthma
+# Additional Coswara respiratory heads (when full Coswara is prepared):
+# python src/train2.py cld
+# python src/train2.py pneumonia
+
+# 7. Run inference on a single audio file
+python src/infer.py path/to/recording.wav
+# Or run every Stage 2 head regardless of Stage 1 gate:
+# python src/infer.py path/to/recording.wav --all

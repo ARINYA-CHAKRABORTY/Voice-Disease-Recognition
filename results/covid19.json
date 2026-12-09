@@ -1,0 +1,16 @@
+{
+  "task": "covid19",
+  "columns": [
+    "covid19"
+  ],
+  "val_auc": 0.8985344476876227,
+  "val_auc_per_col": [
+    0.8985344476876227
+  ],
+  "baseline_auc": 0.8841347691967407,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 23011,
+  "n_val": 5629,
+  "n_external": 0
+}

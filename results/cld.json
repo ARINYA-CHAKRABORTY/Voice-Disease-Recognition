@@ -1,0 +1,16 @@
+{
+  "task": "cld",
+  "columns": [
+    "cld"
+  ],
+  "val_auc": 0.9237544610992148,
+  "val_auc_per_col": [
+    0.9237544610992148
+  ],
+  "baseline_auc": 0.8252319771591721,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 23011,
+  "n_val": 5629,
+  "n_external": 0
+}

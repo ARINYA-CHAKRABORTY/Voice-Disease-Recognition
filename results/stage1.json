@@ -1,0 +1,18 @@
+{
+  "task": "stage1",
+  "columns": [
+    "neuro",
+    "respiratory"
+  ],
+  "val_auc": 0.872640200971278,
+  "val_auc_per_col": [
+    0.9959154762152775,
+    0.7493649257272785
+  ],
+  "baseline_auc": 0.8527014585902299,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 27679,
+  "n_val": 7137,
+  "n_external": 0
+}

@@ -1,0 +1,16 @@
+{
+  "task": "pneumonia",
+  "columns": [
+    "pneumonia"
+  ],
+  "val_auc": 0.9335213537469783,
+  "val_auc_per_col": [
+    0.9335213537469783
+  ],
+  "baseline_auc": 0.8712266782371536,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 22929,
+  "n_val": 5711,
+  "n_external": 0
+}
