@@ -8,6 +8,7 @@ feats/
 # Local Python environment & model/dataset download caches
 .venv/
 .cache/
+.env
 
 # Python bytecode & temporary files
 __pycache__/

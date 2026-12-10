@@ -388,15 +388,16 @@ def build_triage_summary(stage1_scores: dict, stage2: dict, biomarkers: dict) ->
     resp_score = stage1_scores.get("respiratory", 0.0)
     cardiac_score = stage1_scores.get("cardiac", 0.0)
     max_cluster = max(neuro_score, resp_score, cardiac_score)
+    signal_score = top_score if stage2 else max_cluster
 
-    if top_score >= 0.65 or max_cluster >= 0.70:
+    if signal_score >= 0.65:
         level = "elevated"
         headline = "Elevated acoustic screening signal detected"
         action = (
             "Repeat a 15–30 second recording in a quiet room to confirm consistency. "
             "If elevated scores persist or match physical symptoms, consult a doctor or clinic."
         )
-    elif top_score >= 0.35 or max_cluster >= 0.40:
+    elif signal_score >= 0.35:
         level = "moderate"
         headline = "Mild to moderate vocal pattern shift observed"
         action = (
@@ -407,7 +408,7 @@ def build_triage_summary(stage1_scores: dict, stage2: dict, biomarkers: dict) ->
         level = "low"
         headline = "Low screening risk — vocal patterns look largely stable"
         action = (
-            "No strong disease-cluster signature was flagged in this sample. "
+            "No strong condition signature was flagged in this sample. "
             "Save it as a healthy reference point for future 30-day baseline comparisons."
         )
 

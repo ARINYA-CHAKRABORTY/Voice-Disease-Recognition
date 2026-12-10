@@ -23,9 +23,17 @@ SRC_DIR = ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from ai_voice import (
+    explain_with_gemini,
+    get_gemini_key,
+    load_env_file,
+    speak_with_gemini,
+)
 from biomarkers import DISEASE_INFO, build_triage_summary, extract_biomarkers
 from extract import SR, encode, load_encoder
 from infer import evidence, load_head, score
+
+load_env_file(ROOT / ".env")
 
 SAMPLE_PATHS = {
     "healthy": ("Healthy Control", "data/raw/combined/healthy/ID00/read_text.wav"),
@@ -121,23 +129,28 @@ def make_handler(bundle: ModelBundle, ui_path: Path):
     ]
 
     class Handler(BaseHTTPRequestHandler):
+        def _send_bytes(self, code: int, content_type: str, data: bytes) -> None:
+            self.send_response(code)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
         def _send_json(self, code: int, payload: dict) -> None:
             raw = json.dumps(payload).encode("utf-8")
-            self.send_response(code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Content-Length", str(len(raw)))
-            self.end_headers()
-            self.wfile.write(raw)
+            self._send_bytes(code, "application/json; charset=utf-8", raw)
+
+        def _read_json(self, max_bytes: int = 1024 * 1024) -> dict:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > max_bytes:
+                raise ValueError("Request JSON payload is empty or too large.")
+            return json.loads(self.rfile.read(length).decode("utf-8"))
 
         def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path in ("/", "/index.html"):
                 html = ui_path.read_bytes()
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(html)))
-                self.end_headers()
-                self.wfile.write(html)
+                self._send_bytes(HTTPStatus.OK, "text/html; charset=utf-8", html)
                 return
 
             if parsed.path == "/api/health":
@@ -149,6 +162,8 @@ def make_handler(bundle: ModelBundle, ui_path: Path):
                         "encoder": bundle.model_name,
                         "diseases": [ck["task"] for _, ck in bundle.s2],
                         "samples": available_samples,
+                        "ai_explain_available": bool(get_gemini_key()),
+                        "tts_available": bool(get_gemini_key()),
                     },
                 )
                 return
@@ -157,6 +172,31 @@ def make_handler(bundle: ModelBundle, ui_path: Path):
 
         def do_POST(self) -> None:
             parsed = urlparse(self.path)
+            if parsed.path == "/api/explain":
+                try:
+                    body = self._read_json()
+                    result = body.get("result") if isinstance(body.get("result"), dict) else body
+                    out = explain_with_gemini(result)
+                    self._send_json(HTTPStatus.OK, out)
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                except Exception as exc:
+                    self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+                return
+
+            if parsed.path == "/api/speak":
+                try:
+                    body = self._read_json()
+                    text = str(body.get("text") or "")
+                    voice_name = body.get("voice_name")
+                    audio, content_type = speak_with_gemini(text, voice_name=voice_name)
+                    self._send_bytes(HTTPStatus.OK, content_type, audio)
+                except ValueError as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                except Exception as exc:
+                    self._send_json(HTTPStatus.BAD_GATEWAY, {"error": str(exc)})
+                return
+
             if parsed.path != "/api/analyze":
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
                 return

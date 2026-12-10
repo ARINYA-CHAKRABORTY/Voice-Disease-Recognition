@@ -115,6 +115,16 @@
     .bio-label { font-size: 0.78rem; color: var(--muted); }
     .bio-val { font-size: 1.25rem; font-weight: 700; margin: 3px 0; }
     .bio-delta { font-size: 0.76rem; color: var(--accent); }
+    .ai-card { border-color: rgba(56, 189, 248, 0.35); }
+    .ai-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ai-text {
+      margin-top: 12px; padding: 14px 16px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      color: #e2e8f0; font-size: 0.94rem; white-space: pre-line; line-height: 1.6;
+    }
+    .ai-status { margin-top: 10px; font-size: 0.85rem; color: var(--accent); }
+    .ai-status.error { color: #fca5a5; }
+    #tts-player { width: 100%; margin-top: 12px; height: 38px; display: none; }
   </style>
 </head>
 <body>
@@ -152,27 +162,34 @@
     <div id="results" class="hidden">
       <div id="triage-box" class="triage"></div>
 
-      <div class="grid-2">
-        <div class="card" style="margin-bottom:0;">
-          <h3 class="section-title">Stage 1: Dual-Cluster Risk</h3>
-          <div id="stage1-bars"></div>
-          <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
-            Stage 1 checks broad acoustic strain across Neurological/Motor and Respiratory/Airway clusters before interpreting disease heads.
-          </div>
+      <div id="ai-card" class="card ai-card">
+        <h3 class="section-title">
+          <span>AI Description &amp; Voice Summary (Optional)</span>
+          <span id="ai-model-tag" style="font-size:0.76rem; color:var(--muted); font-weight:400;">On demand</span>
+        </h3>
+        <div class="ai-actions">
+          <button id="explain-btn" class="primary">Get AI Description (Gemini)</button>
+          <button id="speak-btn">Listen (Gemini Voice)</button>
+          <span style="font-size:0.82rem; color:var(--muted);">
+            Tap to generate a plain-language explanation, or tap Listen to hear it spoken aloud.
+          </span>
         </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <h3 class="section-title">
-            <span>Clinical Vocal Biomarkers</span>
-            <span id="clip-name" style="font-size:0.76rem; color:var(--muted); font-weight:400;"></span>
-          </h3>
-          <div id="bio-grid" class="bio-grid"></div>
-        </div>
+        <div id="ai-status" class="ai-status hidden"></div>
+        <div id="ai-text" class="ai-text hidden"></div>
+        <audio id="tts-player" controls></audio>
       </div>
 
       <div class="card">
         <h3 class="section-title">
-          <span>Stage 2: Condition Screening &amp; Voice Insights</span>
+          <span>Clinical Vocal Biomarkers</span>
+          <span id="clip-name" style="font-size:0.76rem; color:var(--muted); font-weight:400;"></span>
+        </h3>
+        <div id="bio-grid" class="bio-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">
+          <span>Condition Screening &amp; Voice Insights</span>
           <span style="font-size:0.78rem; color:var(--muted); font-weight:400;">Sorted highest to lowest score</span>
         </h3>
         <div id="disease-grid" class="disease-grid"></div>
@@ -192,8 +209,16 @@
     const player = document.getElementById("player");
     const resultsEl = document.getElementById("results");
     const samplesRow = document.getElementById("samples-row");
+    const explainBtn = document.getElementById("explain-btn");
+    const speakBtn = document.getElementById("speak-btn");
+    const aiStatusEl = document.getElementById("ai-status");
+    const aiTextEl = document.getElementById("ai-text");
+    const aiModelTag = document.getElementById("ai-model-tag");
+    const ttsPlayer = document.getElementById("tts-player");
 
     let lastResult = null;
+    let aiDescription = "";
+    let ttsAudioUrl = null;
     let mediaRecorder = null;
     let recChunks = [];
     let recTimer = null;
@@ -304,8 +329,45 @@
       renderResult(data);
     }
 
-    function renderResult(data) {
+    function resetAiPanel() {
+      aiDescription = "";
+      aiTextEl.textContent = "";
+      aiTextEl.classList.add("hidden");
+      aiStatusEl.textContent = "";
+      aiStatusEl.className = "ai-status hidden";
+      aiModelTag.textContent = "On demand";
+      ttsPlayer.pause();
+      ttsPlayer.removeAttribute("src");
+      ttsPlayer.style.display = "none";
+      if (ttsAudioUrl) {
+        URL.revokeObjectURL(ttsAudioUrl);
+        ttsAudioUrl = null;
+      }
+    }
+
+    async function ensureExplanation() {
+      if (aiDescription) return aiDescription;
+      if (!lastResult) throw new Error("Analyze an audio sample first.");
+      aiStatusEl.className = "ai-status";
+      aiStatusEl.textContent = "Generating plain-language description with Gemini...";
+      const res = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ result: lastResult }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not generate AI description.");
+      aiDescription = data.description || "";
+      aiTextEl.textContent = aiDescription;
+      aiTextEl.classList.remove("hidden");
+      aiModelTag.textContent = `Gemini (${data.model || "gemini"})`;
+      aiStatusEl.textContent = "Description ready. Tap 'Listen (Gemini Voice)' if you want audio playback.";
+      return aiDescription;
+    }
+
+    function renderResult(data, resetAi = true) {
       lastResult = data;
+      if (resetAi) resetAiPanel();
       saveBaseBtn.disabled = false;
       statusEl.className = "status";
       statusEl.textContent = `Analysis complete (${data.device.toUpperCase()}).`;
@@ -323,21 +385,6 @@
         <ul class="obs-list">${t.observations.map(o => `<li>${o}</li>`).join("")}</ul>
         <div class="disclaimer">${t.disclaimer}</div>
       `;
-
-      // Stage 1 bars
-      const s1El = document.getElementById("stage1-bars");
-      const s1Scores = data.stage1 ? data.stage1.scores : {};
-      const labelMap = {
-        neuro: "Neurological / Motor",
-        respiratory: "Respiratory / Airway",
-        cardiac: "Cardiac / Heart Sound",
-      };
-      s1El.innerHTML = Object.entries(s1Scores).map(([k, v]) => `
-        <div class="bar-row">
-          <div class="bar-head"><span>${labelMap[k] || k}</span><strong style="color:${scoreColor(v)}">${(v * 100).toFixed(1)}%</strong></div>
-          <div class="bar-track"><div class="bar-fill" style="width:${(v * 100).toFixed(1)}%; background:${scoreColor(v)};"></div></div>
-        </div>
-      `).join("");
 
       // Biomarkers
       const b = data.biomarkers;
@@ -380,7 +427,7 @@
             <div class="disease-top">
               <div>
                 <div class="disease-name">${info.name || key}</div>
-                <div class="disease-cluster">${info.cluster || item.category} ${item.gated_in ? "• Stage-1 Passed" : "• Below Stage-1 Gate"}</div>
+                <div class="disease-cluster">${info.cluster || item.category}</div>
               </div>
               <div class="score-num" style="color:${col}">${pct}%</div>
             </div>
@@ -457,13 +504,64 @@
       }
       localStorage.setItem(BASELINE_KEY, JSON.stringify(next));
       updateBaselineBadge();
-      renderResult(lastResult);
+      renderResult(lastResult, false);
     });
 
     clearBaseBtn.addEventListener("click", () => {
       localStorage.removeItem(BASELINE_KEY);
       updateBaselineBadge();
-      if (lastResult) renderResult(lastResult);
+      if (lastResult) renderResult(lastResult, false);
+    });
+
+    explainBtn.addEventListener("click", async () => {
+      explainBtn.disabled = true;
+      speakBtn.disabled = true;
+      try {
+        await ensureExplanation();
+      } catch (err) {
+        aiStatusEl.className = "ai-status error";
+        aiStatusEl.textContent = err.message;
+      } finally {
+        explainBtn.disabled = false;
+        speakBtn.disabled = false;
+      }
+    });
+
+    speakBtn.addEventListener("click", async () => {
+      if (ttsAudioUrl) {
+        ttsPlayer.style.display = "block";
+        ttsPlayer.play().catch(() => {});
+        return;
+      }
+      explainBtn.disabled = true;
+      speakBtn.disabled = true;
+      try {
+        const text = await ensureExplanation();
+        aiStatusEl.className = "ai-status";
+        aiStatusEl.textContent = "Synthesizing spoken audio with Gemini...";
+        const res = await fetch("/api/speak", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        if (!res.ok) {
+          let errMsg = "Gemini speech synthesis failed.";
+          try { errMsg = (await res.json()).error || errMsg; } catch {}
+          throw new Error(errMsg);
+        }
+        const audioBlob = await res.blob();
+        ttsAudioUrl = URL.createObjectURL(audioBlob);
+        ttsPlayer.src = ttsAudioUrl;
+        ttsPlayer.style.display = "block";
+        aiStatusEl.textContent = "Voice summary ready.";
+        ttsPlayer.play().catch(() => {});
+      } catch (err) {
+        aiStatusEl.className = "ai-status error";
+        aiStatusEl.textContent = err.message;
+      } finally {
+        explainBtn.disabled = false;
+        speakBtn.disabled = false;
+      }
     });
 
     (async function init() {
