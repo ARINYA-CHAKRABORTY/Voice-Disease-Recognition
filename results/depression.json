@@ -1,0 +1,16 @@
+{
+  "task": "depression",
+  "columns": [
+    "depression"
+  ],
+  "val_auc": 0.9882276642418664,
+  "val_auc_per_col": [
+    0.9882276642418664
+  ],
+  "baseline_auc": 0.9982396786591672,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 24944,
+  "n_val": 5061,
+  "n_external": 0
+}

@@ -1,0 +1,16 @@
+{
+  "task": "aortic_stenosis",
+  "columns": [
+    "aortic_stenosis"
+  ],
+  "val_auc": 0.9894427710843373,
+  "val_auc_per_col": [
+    0.9894427710843373
+  ],
+  "baseline_auc": 0.9836295180722892,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 19480,
+  "n_val": 4166,
+  "n_external": 0
+}

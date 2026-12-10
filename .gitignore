@@ -1,5 +1,6 @@
 # Voice samples / raw audio downloads
 data/raw/
+*.wav
 
 # Extracted WavLM feature tensors & caches
 feats/

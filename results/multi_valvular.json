@@ -1,0 +1,16 @@
+{
+  "task": "multi_valvular",
+  "columns": [
+    "multi_valvular"
+  ],
+  "val_auc": 0.9854801063887533,
+  "val_auc_per_col": [
+    0.9854801063887533
+  ],
+  "baseline_auc": 0.9860568311349943,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 19480,
+  "n_val": 4166,
+  "n_external": 0
+}

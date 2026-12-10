@@ -1,0 +1,16 @@
+{
+  "task": "chronic_bronchitis",
+  "columns": [
+    "chronic_bronchitis"
+  ],
+  "val_auc": 0.9974490839892507,
+  "val_auc_per_col": [
+    0.9974490839892507
+  ],
+  "baseline_auc": 0.9961122403044731,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 24064,
+  "n_val": 5652,
+  "n_external": 0
+}

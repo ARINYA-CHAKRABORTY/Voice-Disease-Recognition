@@ -1,0 +1,16 @@
+{
+  "task": "emphysema",
+  "columns": [
+    "emphysema"
+  ],
+  "val_auc": 0.9990157713743627,
+  "val_auc_per_col": [
+    0.9990157713743627
+  ],
+  "baseline_auc": 0.9987786078501127,
+  "external_auc": null,
+  "holdout": null,
+  "n_train": 24064,
+  "n_val": 5652,
+  "n_external": 0
+}
