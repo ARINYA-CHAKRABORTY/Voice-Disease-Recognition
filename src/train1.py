@@ -233,6 +233,10 @@ def run(task, builder, ap):
     ap.add_argument("--holdout", default=None, help="dataset name kept out entirely as external test")
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--checkpoint-dir", default=str(ROOT / "checkpoints"),
+                    help="directory where the trained checkpoint is saved")
+    ap.add_argument("--results-dir", default=str(ROOT / "results"),
+                    help="directory where the training metrics JSON is saved")
     args = ap.parse_args()
     args.task = task or args.disease
     _train(args, builder)
@@ -321,7 +325,7 @@ def _train(args, builder):
         ext_auc = mean_auc(ext_per)
         print(f"EXTERNAL dataset '{args.holdout}' AUC {ext_auc:.3f}  {np.round(ext_per, 3).tolist()}   <- the honest number")
 
-    out = ROOT / "checkpoints" / ("stage1.pt" if args.task == "stage1" else f"stage2/{args.task}.pt")
+    out = Path(args.checkpoint_dir) / ("stage1.pt" if args.task == "stage1" else f"stage2/{args.task}.pt")
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save({
         "state": best_state, "n_out": n_out, "n_layers": L, "task": args.task, "columns": cols,
@@ -329,7 +333,7 @@ def _train(args, builder):
         "external_auc": ext_auc, "holdout": args.holdout, **extra,
     }, out)
 
-    res = ROOT / "results"
+    res = Path(args.results_dir)
     res.mkdir(exist_ok=True)
     (res / f"{args.task}.json").write_text(json.dumps({
         "task": args.task, "columns": cols, "val_auc": best, "val_auc_per_col": best_per,
