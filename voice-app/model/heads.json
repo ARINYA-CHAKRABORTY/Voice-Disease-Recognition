@@ -1,0 +1,404 @@
+{
+  "sample_rate": 16000,
+  "layers": [
+    6,
+    9,
+    12
+  ],
+  "pool": 1,
+  "stage1_columns": [
+    "cardiac",
+    "neuro",
+    "respiratory"
+  ],
+  "stage1_evidence": {
+    "val_auc": 0.8723626716695074,
+    "baseline_auc": 0.8824125307908969,
+    "external_auc": null,
+    "tier": "UNPROVEN (no external test)"
+  },
+  "heads": [
+    {
+      "task": "aortic_regurgitation",
+      "category": "cardiac",
+      "val_auc": 0.9847698374376308,
+      "baseline_auc": 0.9257504426203123,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.3185,
+        "bias": -5.6443
+      }
+    },
+    {
+      "task": "aortic_stenosis",
+      "category": "cardiac",
+      "val_auc": 0.9894427710843373,
+      "baseline_auc": 0.9836295180722892,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 2.0,
+        "bias": -9.6287
+      }
+    },
+    {
+      "task": "asthma",
+      "category": "respiratory",
+      "val_auc": 0.7377718700806374,
+      "baseline_auc": 0.7187864769064372,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 0.672,
+        "bias": -2.7552
+      }
+    },
+    {
+      "task": "chronic_bronchitis",
+      "category": "respiratory",
+      "val_auc": 0.9974490839892507,
+      "baseline_auc": 0.9961122403044731,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.1465,
+        "bias": 0.0324
+      }
+    },
+    {
+      "task": "cld",
+      "category": "respiratory",
+      "val_auc": 0.9237544610992148,
+      "baseline_auc": 0.8252319771591721,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.0812,
+        "bias": -5.4179
+      }
+    },
+    {
+      "task": "covid19",
+      "category": "respiratory",
+      "val_auc": 0.8985344476876227,
+      "baseline_auc": 0.8841347691967407,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.1937,
+        "bias": -2.3963
+      }
+    },
+    {
+      "task": "depression",
+      "category": "neuro",
+      "val_auc": 0.9882276642418664,
+      "baseline_auc": 0.9982396786591672,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.0098,
+        "bias": -4.5574
+      }
+    },
+    {
+      "task": "dysarthria",
+      "category": "neuro",
+      "val_auc": 0.9998760016077033,
+      "baseline_auc": 0.9986407516135061,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.9843,
+        "bias": -7.0857
+      }
+    },
+    {
+      "task": "emphysema",
+      "category": "respiratory",
+      "val_auc": 0.9990157713743627,
+      "baseline_auc": 0.9987786078501127,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.143,
+        "bias": 2.0229
+      }
+    },
+    {
+      "task": "mitral_regurgitation",
+      "category": "cardiac",
+      "val_auc": 0.9820180722891566,
+      "baseline_auc": 0.9840963855421687,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 0.6729,
+        "bias": -3.447
+      }
+    },
+    {
+      "task": "mitral_stenosis",
+      "category": "cardiac",
+      "val_auc": 0.9855693638122882,
+      "baseline_auc": 0.9875423318819546,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.2633,
+        "bias": -5.2762
+      }
+    },
+    {
+      "task": "multi_valvular",
+      "category": "cardiac",
+      "val_auc": 0.9854801063887533,
+      "baseline_auc": 0.9860568311349943,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 2.0,
+        "bias": -8.7817
+      }
+    },
+    {
+      "task": "parkinsons",
+      "category": "neuro",
+      "val_auc": 0.9989902389767755,
+      "baseline_auc": 0.9991585324806462,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 1.0,
+        "bias": -15.0812
+      }
+    },
+    {
+      "task": "pneumonia",
+      "category": "respiratory",
+      "val_auc": 0.9335213537469783,
+      "baseline_auc": 0.8712266782371536,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 2.0,
+        "bias": -5.2584
+      }
+    },
+    {
+      "task": "stuttering",
+      "category": "neuro",
+      "val_auc": 1.0,
+      "baseline_auc": 0.9999619671949769,
+      "external_auc": null,
+      "tier": "UNPROVEN (no external test)",
+      "calibration": {
+        "scale": 0.927,
+        "bias": -0.0283
+      }
+    }
+  ],
+  "order": [
+    "stage1:cardiac",
+    "stage1:neuro",
+    "stage1:respiratory",
+    "stage2:aortic_regurgitation",
+    "stage2:aortic_stenosis",
+    "stage2:asthma",
+    "stage2:chronic_bronchitis",
+    "stage2:cld",
+    "stage2:covid19",
+    "stage2:depression",
+    "stage2:dysarthria",
+    "stage2:emphysema",
+    "stage2:mitral_regurgitation",
+    "stage2:mitral_stenosis",
+    "stage2:multi_valvular",
+    "stage2:parkinsons",
+    "stage2:pneumonia",
+    "stage2:stuttering"
+  ],
+  "disease_info": {
+    "cardiac": {},
+    "neuro": {},
+    "respiratory": {},
+    "aortic_regurgitation": {
+      "name": "Aortic Regurgitation (Heart Sound)",
+      "cluster": "Cardiac / Heart Sound",
+      "summary": "Incomplete aortic valve closure allows backward blood flow during diastole, producing an early high-pitched diastolic murmur in heart sound recordings.",
+      "vocal_cues": [
+        "Diastolic acoustic turbulence following the second heart sound",
+        "Altered S1/S2 energy ratio across cardiac cycles"
+      ],
+      "when_to_see_doctor": "Note: Trained on stethoscope heart sounds (PCG). Consult a physician for auscultation and echocardiogram if shortness of breath or palpitations occur."
+    },
+    "aortic_stenosis": {
+      "name": "Aortic Stenosis (Heart Sound)",
+      "cluster": "Cardiac / Heart Sound",
+      "summary": "Narrowing of the aortic valve creates a characteristic systolic ejection murmur in phonocardiogram (PCG) heart sound recordings.",
+      "vocal_cues": [
+        "Crescendo-decrescendo systolic acoustic murmur energy",
+        "Low-frequency valve turbulence in PCG heart cycles"
+      ],
+      "when_to_see_doctor": "Note: Trained on stethoscope heart sounds (PCG). Seek cardiology evaluation and echocardiography for suspected valve murmurs, dizziness, or chest pain."
+    },
+    "asthma": {
+      "name": "Asthma / Airway Constriction",
+      "cluster": "Respiratory / Airway",
+      "summary": "Bronchial narrowing and airway hyper-responsiveness change airflow pressure below the vocal folds, causing subtle expiratory strain, wheeze-like harmonics, and shorter breath-to-speech endurance.",
+      "vocal_cues": [
+        "Frequent breath pauses during continuous counting or reading",
+        "Reduced steady phonation stability (shimmer shifts)",
+        "Higher airflow noise relative to harmonic energy"
+      ],
+      "when_to_see_doctor": "Discuss spirometry or inhaler review with a doctor if accompanied by wheezing, chest tightness, night coughing, or exercise breathlessness."
+    },
+    "chronic_bronchitis": {
+      "name": "Chronic Bronchitis",
+      "cluster": "Respiratory / Airway",
+      "summary": "Persistent bronchial inflammation and mucus increase airway resistance and turbulence during breathing and phonation.",
+      "vocal_cues": [
+        "Coarser airflow acoustics and lower harmonics-to-noise ratio",
+        "Increased spectral flatness from airway turbulence",
+        "Shortened expiratory support during continuous speech"
+      ],
+      "when_to_see_doctor": "See a clinician for lung function testing if a productive cough lasts weeks or recurs across consecutive years."
+    },
+    "cld": {
+      "name": "Chronic Lung Disease (CLD / COPD)",
+      "cluster": "Respiratory / Airway",
+      "summary": "Chronic obstructive or restrictive lung conditions reduce vital capacity and expiratory flow, requiring more frequent inhalations and altering laryngeal tension during sustained speech.",
+      "vocal_cues": [
+        "Higher pause count and shorter uninterrupted speech segments",
+        "Lower vocal energy consistency and reduced HNR",
+        "Strained breathing patterns on deep-breath segments"
+      ],
+      "when_to_see_doctor": "Consult a physician or pulmonologist for lung function testing if persistent cough, phlegm, or exertional breathlessness is present."
+    },
+    "covid19": {
+      "name": "COVID-19 / Acute Respiratory Infection",
+      "cluster": "Respiratory / Airway",
+      "summary": "Acute viral upper and lower airway inflammation alters vocal-fold vibration, resonance, and breath support\u2014often showing up in sustained vowels, counting, and breathing/cough acoustics.",
+      "vocal_cues": [
+        "Increased vocal roughness or lower HNR from mucosal inflammation",
+        "Shorter breath phrases or altered spectral flatness",
+        "Audible airway turbulence during breathing or speech"
+      ],
+      "when_to_see_doctor": "Consider a viral antigen/PCR test and monitor fever, cough, or oxygen levels. Seek urgent care for shortness of breath, chest pain, or confusion."
+    },
+    "depression": {
+      "name": "Depression / Affective Speech Shift",
+      "cluster": "Neurological / Motor",
+      "summary": "Depressive episodes frequently alter psychomotor timing and autonomic control of the vocal tract, showing up as flatter intonation, longer speech pauses, and reduced articulatory energy.",
+      "vocal_cues": [
+        "Narrower pitch range and reduced pitch variability",
+        "Longer or more frequent silent pauses between phrases",
+        "Slower speech onset cadence and softer vocal energy"
+      ],
+      "when_to_see_doctor": "If persistent low mood, fatigue, sleep changes, or reduced interest last more than two weeks, talk with a primary care doctor or mental health professional."
+    },
+    "dysarthria": {
+      "name": "Dysarthria / Motor Speech Impairment",
+      "cluster": "Neurological / Motor",
+      "summary": "Dysarthria reflects weakness, slowness, or incoordination of the muscles used for speech (lips, tongue, vocal folds, diaphragm), linked to neuromuscular conditions such as ALS, stroke recovery, or cranial nerve dysfunction.",
+      "vocal_cues": [
+        "Slower syllable/onset rate or uneven pacing",
+        "More frequent pauses between short phrases",
+        "Irregular pitch stability and slurred consonant transitions"
+      ],
+      "when_to_see_doctor": "Seek prompt medical evaluation if slurring, effortful speech, or swallowing difficulty appeared suddenly or is steadily worsening."
+    },
+    "emphysema": {
+      "name": "Emphysema",
+      "cluster": "Respiratory / Airway",
+      "summary": "Loss of alveolar elasticity reduces expiratory driving pressure and airflow reserve, creating breathy phonation and altered respiratory acoustics.",
+      "vocal_cues": [
+        "Higher breathy noise and lower HNR",
+        "More frequent breath recovery pauses",
+        "Reduced steady vocal amplitude across longer phrases"
+      ],
+      "when_to_see_doctor": "Discuss spirometry and pulmonary care with a doctor if experiencing progressive shortness of breath on mild exertion."
+    },
+    "mitral_regurgitation": {
+      "name": "Mitral Regurgitation (Heart Sound)",
+      "cluster": "Cardiac / Heart Sound",
+      "summary": "Leaky mitral valve closure causes blood to flow backward into the left atrium during systole, producing a holosystolic murmur in PCG recordings.",
+      "vocal_cues": [
+        "Sustained holosystolic murmur energy between S1 and S2",
+        "Softened S1 intensity relative to systolic turbulence"
+      ],
+      "when_to_see_doctor": "Note: Trained on stethoscope heart sounds (PCG). Schedule a cardiology check if experiencing fatigue, ankle swelling, or exertional breathlessness."
+    },
+    "mitral_stenosis": {
+      "name": "Mitral Stenosis (Heart Sound)",
+      "cluster": "Cardiac / Heart Sound",
+      "summary": "Narrowing of the mitral valve restricts ventricular filling, producing a crisp opening snap and low-pitched diastolic rumble in heart sound recordings.",
+      "vocal_cues": [
+        "Low-frequency mid-diastolic acoustic rumble",
+        "Accentuated S1 closure transient in PCG frames"
+      ],
+      "when_to_see_doctor": "Note: Trained on stethoscope heart sounds (PCG). Consult a cardiologist for echocardiography if noticing breathlessness when lying flat or exercising."
+    },
+    "multi_valvular": {
+      "name": "Multi-Valvular Heart Disease (Heart Sound)",
+      "cluster": "Cardiac / Heart Sound",
+      "summary": "Combined dysfunction across two or more heart valves creates overlapping systolic and diastolic murmur signatures in PCG heart sound recordings.",
+      "vocal_cues": [
+        "Combined systolic and diastolic murmur turbulence",
+        "Complex irregular energy envelopes across heart cycles"
+      ],
+      "when_to_see_doctor": "Note: Trained on stethoscope heart sounds (PCG). Seek prompt cardiology assessment and echocardiogram for comprehensive valve evaluation."
+    },
+    "parkinsons": {
+      "name": "Parkinson's Disease",
+      "cluster": "Neurological / Motor",
+      "summary": "Parkinson's often affects the basal ganglia and laryngeal motor control years before classic motor symptoms become obvious, leading to reduced loudness variation, monotone pitch, breathiness, and subtle vocal tremor.",
+      "vocal_cues": [
+        "Narrow pitch range (monotone prosody)",
+        "Elevated jitter or shimmer (micro-instability in vocal fold vibration)",
+        "Reduced harmonics-to-noise ratio (breathier or softer voice)"
+      ],
+      "when_to_see_doctor": "If elevated scores persist across multiple recordings alongside stiffness, tremor, softening voice, or smaller handwriting, schedule a routine neurological checkup."
+    },
+    "pneumonia": {
+      "name": "Pneumonia / Lower Respiratory Strain",
+      "cluster": "Respiratory / Airway",
+      "summary": "Lower respiratory infection and alveolar fluid reduce lung compliance and breath support, creating measurable acoustic strain, breathiness, and broken speech phrasing.",
+      "vocal_cues": [
+        "Shortened speech segments with frequent breath recovery pauses",
+        "Increased breathy noise / lower harmonics-to-noise ratio",
+        "Elevated amplitude instability (shimmer) under reduced airflow"
+      ],
+      "when_to_see_doctor": "Seek prompt clinical evaluation\u2014especially if accompanied by fever, chills, productive cough, rapid breathing, or chest discomfort."
+    },
+    "stuttering": {
+      "name": "Stuttering / Speech Fluency Disruption",
+      "cluster": "Neurological / Motor",
+      "summary": "Developmental or neurogenic stuttering disrupts speech-motor timing, producing sound/syllable repetitions, blocks, and prolongations during connected speech.",
+      "vocal_cues": [
+        "Irregular syllable onset timing and abrupt silent blocks",
+        "Prolonged voiced segments with fluctuating pitch or intensity",
+        "Frequent restarts or pauses mid-phrase"
+      ],
+      "when_to_see_doctor": "Consult a speech-language pathologist for fluency therapy, or seek prompt neurological review if stuttering began suddenly in adulthood."
+    }
+  },
+  "file": "voice_vital.onnx",
+  "size_mb": 366.7,
+  "stage1_calibration": {
+    "cardiac": {
+      "scale": 1.9157,
+      "bias": -4.2399
+    },
+    "neuro": {
+      "scale": 0.4529,
+      "bias": -3.7087
+    },
+    "respiratory": {
+      "scale": 0.5978,
+      "bias": -2.2538
+    }
+  },
+  "sha256": "1493b9e42e68f7aff0ba55f449337408e820a15d24c53cf09b0608853fca359d"
+}

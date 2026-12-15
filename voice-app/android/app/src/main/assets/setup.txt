@@ -1,0 +1,3 @@
+1. Go to Settings and turn on On-Device Inference to use the app offline with your pre-installed model.
+2. Select Run Self-Test to use the demo without saving data to your history.
+3. Turn off On-Device Inference to send audio and symptoms to your configured laptop server. Only use a trusted network and server for this connection.

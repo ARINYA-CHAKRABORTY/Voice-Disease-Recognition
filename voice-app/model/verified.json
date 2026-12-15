@@ -1,0 +1,20 @@
+{
+  "stage1.pt": "47f1dc731eec1a5d400a3185dc72dc692f3c1cb44470473ca01108b3e2afdb3f",
+  "stage2/aortic_regurgitation.pt": "9bc3266950ac6d7356c697a2327811ffac2fc3114025e814e950db5bc567f78f",
+  "stage2/aortic_stenosis.pt": "6659e3f0eb9e1d2b80566ca537fe0b533c22b359b08e30acf6eaa01776526478",
+  "stage2/asthma.pt": "c55dc25a54ea324b7a06349f1b505916929d738063d098a5aeccadb35d8d7b05",
+  "stage2/chronic_bronchitis.pt": "9430a3f99bab2627517e46609c7313810b734911c294a2e891f54e1517709e6a",
+  "stage2/cld.pt": "10b472534ae9fface61b9c5c04da2c85a13f1a0cf92f6499826288cbff19888e",
+  "stage2/covid19.pt": "24143656c1ff7dc48ae78afeb154932199d16b24f29830f9980e406fd2d2aaa4",
+  "stage2/depression.pt": "e9b181db6cb7663ef770e00dcb7ee87d0d056086effec04f5d6161566a420ac5",
+  "stage2/dysarthria.pt": "502a9575e5b6ad14b57e148a5a6f4c6088a41feda7fe59e0f7fcd4ba7e497a71",
+  "stage2/emphysema.pt": "cf693bdbccb286460ef6222d70a79961fd9efd52d4d1765e76cc554efd68cade",
+  "stage2/mitral_regurgitation.pt": "dad456067353b2322f7e2a6e32cc7bb70ff709a4ce24d9f09b191bb3cf99e969",
+  "stage2/mitral_stenosis.pt": "59a4fa81221f146195d1431b9de313f49812c313f496592990d4a45ef089790f",
+  "stage2/multi_valvular.pt": "8f2eb046eb1de3b7d887e2f27fd8ce98bccd759574a3518ea5f3d2e19e7df5d6",
+  "stage2/parkinsons.pt": "c82a3cf562a6606d8e41b63d157ca502f552313a89619793c43906655776512a",
+  "stage2/pneumonia.pt": "c6e23d34db0b34b2b554530aa25b8e8ac73a19460f7cfcad83033309dffb5594",
+  "stage2/stuttering.pt": "bb99be50e020878186f77dc0cf79a84b565ab1128ee54a9a67d0cb98c0f60b3b",
+  "onnx": "1493b9e42e68f7aff0ba55f449337408e820a15d24c53cf09b0608853fca359d",
+  "metadata": "e9034a02706fe1e7e877d9f3f2687e12789d019f91d03912bb74951be6b7802a"
+}

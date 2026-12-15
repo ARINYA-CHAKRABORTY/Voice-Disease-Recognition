@@ -1,0 +1,12 @@
+build/
+.deps/
+.gradle/
+local.properties
+model/voice_vital.onnx
+model/_verify/
+.kotlin/
+audit/
+*.apk
+*.jks
+*.keystore
+model/candidate/
