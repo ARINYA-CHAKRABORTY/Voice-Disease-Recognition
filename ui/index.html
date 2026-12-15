@@ -2,591 +2,2513 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voice as a Vital Sign — Early Health Screening</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>VoiceMed — Voice Vital Screening</title>
   <style>
     :root {
-      --bg: #0b111c;
-      --panel: #131c2e;
-      --panel-2: #19243b;
-      --border: #253451;
-      --text: #e6edf7;
-      --muted: #93a4bf;
-      --accent: #38bdf8;
-      --good: #22c55e;
-      --warn: #f59e0b;
-      --high: #ef4444;
+      --bg: #F6F6F8;
+      --panel: #FFFFFF;
+      --panel-high: #F3F3F6;
+      --panel-highest: #E6E6EA;
+      --text: #1D1D1F;
+      --text-secondary: #636368;
+      --primary: #007AFF;
+      --primary-on: #FFFFFF;
+      --outline: #E0E0E5;
+      --red: #FF3B30;
+      --green: #34C759;
+      --pink: #FF2D55;
+      --orange: #FF9500;
+      --teal: #4CA8F4;
+      --soft-red: #FF3B30;
+      --glass: rgba(246, 246, 248, 0.84);
+      --sheet-backdrop: rgba(0, 0, 0, 0.38);
+      --wave-inactive: rgba(29, 29, 31, 0.14);
+      --radius-panel: 12px;
+      --radius-btn: 10px;
+      --radius-dialog: 18px;
+      --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
     }
-    * { box-sizing: border-box; }
-    body {
+
+    html[data-theme="dark"] {
+      --bg: #000000;
+      --panel: #1C1C1E;
+      --panel-high: #2C2C2E;
+      --panel-highest: #3A3A3C;
+      --text: #FFFFFF;
+      --text-secondary: #A2A2A8;
+      --primary: #0A84FF;
+      --primary-on: #FFFFFF;
+      --outline: #343437;
+      --red: #FF453A;
+      --green: #30D158;
+      --pink: #FF375F;
+      --orange: #FF9F0A;
+      --teal: #30B0C7;
+      --soft-red: #FF8F86;
+      --glass: rgba(16, 16, 18, 0.84);
+      --sheet-backdrop: rgba(0, 0, 0, 0.65);
+      --wave-inactive: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #14233c, var(--bg) 55%);
+      padding: 0;
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s var(--ease-apple), color 0.25s var(--ease-apple);
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
-    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Frosted Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 0.5px solid var(--outline);
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 54px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, var(--pink), var(--orange));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(255, 55, 95, 0.25);
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      font-weight: 500;
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 16px 96px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlide 0.24s var(--ease-apple);
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 20px 12px 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-label:first-child {
+      margin-top: 4px;
+    }
+
+    /* Apple Grouped Panel */
+    .panel {
+      background: var(--panel);
+      border-radius: var(--radius-panel);
+      border: 0.5px solid var(--outline);
+      overflow: hidden;
+    }
+
+    .panel-padded {
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 46px;
+      background: transparent;
+      border: none;
+      width: 100%;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      text-align: left;
+      cursor: default;
+    }
+
+    .row.clickable {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .row.clickable:hover {
+      background: var(--panel-high);
+    }
+
+    .row-divider {
+      height: 0.5px;
+      background: var(--outline);
+      margin-left: 16px;
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-title {
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .row-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* Apple Status Pill */
     .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 6px 12px; border-radius: 999px;
-      background: var(--panel); border: 1px solid var(--border);
-      color: var(--muted); font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: none;
+      font-family: inherit;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); }
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; margin-bottom: 18px;
+
+    button.pill {
+      cursor: pointer;
     }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .pill.green { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+    .pill.orange { color: var(--orange); background: color-mix(in srgb, var(--orange) 15%, transparent); }
+    .pill.red { color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); }
+    .pill.blue { color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+    .pill.teal { color: var(--teal); background: color-mix(in srgb, var(--teal) 15%, transparent); }
+    .pill.neutral { color: var(--text-secondary); background: var(--panel-high); }
+
+    /* Apple Segmented Control */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      background: var(--panel-highest);
+      border-radius: 9px;
+      padding: 2.5px;
+      gap: 2px;
+      margin-bottom: 14px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-apple);
+    }
+
+    .seg-btn.active {
+      background: var(--panel);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-apple), opacity 0.14s ease, background 0.18s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-on);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--panel-high);
+      color: var(--text);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--red);
+      padding: 6px 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-link {
+      background: transparent;
+      color: var(--primary);
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* Recorder Stage */
+    .prompt-card {
+      background: var(--panel-high);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prompt-step {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--teal);
+      margin-bottom: 2px;
+    }
+
+    .prompt-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .prompt-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .step-dots {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--panel-highest);
+      transition: all 0.25s var(--ease-apple);
+    }
+
+    .step-dot.done { background: var(--green); }
+    .step-dot.active { width: 18px; background: var(--primary); }
+
+    .waveform-box {
+      background: var(--bg);
+      border: 0.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 14px 12px 10px;
+      margin-bottom: 14px;
+    }
+
+    #waveCanvas {
+      width: 100%;
+      height: 92px;
+      display: block;
+    }
+
+    .meter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .timer-target {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .record-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .record-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 3px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.2s ease, transform 0.15s var(--ease-apple);
+    }
+
+    .record-ring:active { transform: scale(0.95); }
+
+    .record-ring.recording {
+      border-color: color-mix(in srgb, var(--pink) 55%, transparent);
+    }
+
+    .record-core {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--pink);
+      transition: all 0.22s var(--ease-apple);
+    }
+
+    .record-ring.recording .record-core {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+    /* Upload Dropzone */
     .dropzone {
-      border: 2px dashed #35507a; border-radius: 12px;
-      padding: 32px 20px; text-align: center; cursor: pointer;
-      background: rgba(56, 189, 248, 0.04);
-      transition: border-color 0.15s, background 0.15s;
+      border: 1.5px dashed var(--outline);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .dropzone.drag { border-color: var(--accent); background: rgba(56, 189, 248, 0.11); }
-    .dropzone strong { display: block; font-size: 1.05rem; margin-bottom: 6px; }
-    .dropzone span { color: var(--muted); font-size: 0.88rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
-    button {
-      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-      padding: 9px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
-      cursor: pointer; transition: border-color 0.15s, background 0.15s;
-    }
-    button:hover:not(:disabled) { border-color: var(--accent); background: #1e2d48; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    button.primary { background: #0284c7; border-color: #38bdf8; }
-    button.primary:hover:not(:disabled) { background: #0369a1; }
-    button.rec { background: #7f1d1d; border-color: #ef4444; }
-    .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
-    .samples-label { color: var(--muted); font-size: 0.82rem; margin-right: 4px; }
-    audio { width: 100%; margin-top: 14px; height: 38px; display: none; }
-    .status { margin-top: 12px; font-size: 0.9rem; color: var(--accent); min-height: 22px; }
-    .error { color: #fca5a5; }
-    .hidden { display: none; }
 
-    .triage {
-      border-radius: 12px; padding: 18px 20px; border: 1px solid var(--border);
-      margin-bottom: 18px;
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, transparent);
     }
-    .triage.low { background: rgba(34, 197, 94, 0.08); border-color: rgba(34, 197, 94, 0.35); }
-    .triage.moderate { background: rgba(245, 158, 11, 0.09); border-color: rgba(245, 158, 11, 0.4); }
-    .triage.elevated { background: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.45); }
-    .triage-badge {
-      display: inline-block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px;
-    }
-    .low .triage-badge { background: rgba(34, 197, 94, 0.22); color: #86efac; }
-    .moderate .triage-badge { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
-    .elevated .triage-badge { background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
-    .triage h2 { margin: 0 0 6px; font-size: 1.2rem; }
-    .triage p { margin: 0 0 10px; color: #d6e1f2; font-size: 0.94rem; }
-    .obs-list { margin: 8px 0 10px 18px; padding: 0; color: var(--muted); font-size: 0.88rem; }
-    .disclaimer { font-size: 0.78rem; color: var(--muted); border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; margin-top: 8px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
-    .section-title { margin: 0 0 12px; font-size: 1rem; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
-    .bar-row { margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 5px; }
-    .bar-track { height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .dropzone-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
 
-    .disease-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
-    .disease-card {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 15px;
+    .sample-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
     }
-    .disease-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .disease-name { font-weight: 700; font-size: 0.98rem; }
-    .disease-cluster { font-size: 0.76rem; color: var(--muted); }
-    .score-num { font-size: 1.15rem; font-weight: 800; }
-    .disease-summary { font-size: 0.84rem; color: #cbd5e1; margin: 10px 0 8px; }
-    .cues { margin: 0 0 8px 16px; padding: 0; font-size: 0.8rem; color: var(--muted); }
-    .doctor-tip { font-size: 0.8rem; color: #bae6fd; background: rgba(56,189,248,0.08); border-radius: 8px; padding: 8px 10px; }
-    .ev-line { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
 
-    .bio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .bio-item {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 12px;
+    .sample-chip {
+      border: 0.5px solid var(--outline);
+      background: var(--panel-high);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .bio-label { font-size: 0.78rem; color: var(--muted); }
-    .bio-val { font-size: 1.25rem; font-weight: 700; margin: 3px 0; }
-    .bio-delta { font-size: 0.76rem; color: var(--accent); }
-    .ai-card { border-color: rgba(56, 189, 248, 0.35); }
-    .ai-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .ai-text {
-      margin-top: 12px; padding: 14px 16px; border-radius: 10px;
-      background: var(--panel-2); border: 1px solid var(--border);
-      color: #e2e8f0; font-size: 0.94rem; white-space: pre-line; line-height: 1.6;
+
+    .sample-chip:hover {
+      background: var(--panel-highest);
+      border-color: var(--primary);
     }
-    .ai-status { margin-top: 10px; font-size: 0.85rem; color: var(--accent); }
-    .ai-status.error { color: #fca5a5; }
-    #tts-player { width: 100%; margin-top: 12px; height: 38px; display: none; }
+
+    /* iOS Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background-color: var(--panel-highest);
+      border-radius: 999px;
+      transition: 0.22s var(--ease-apple);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      transition: 0.22s var(--ease-apple);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--green);
+    }
+
+    .switch input:checked + .slider.red-toggle {
+      background-color: var(--red);
+    }
+
+    .switch input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--red) 12%, transparent);
+      border: 0.5px solid color-mix(in srgb, var(--red) 35%, transparent);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .alert-box strong {
+      color: var(--red);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Radio Circle */
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--outline);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .radio-dot.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .radio-dot.selected::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FFFFFF;
+    }
+
+    /* Result Header & Score Rows */
+    .summary-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .summary-headline {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+    }
+
+    .summary-action {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .score-row {
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .score-row:hover {
+      background: var(--panel-high);
+    }
+
+    .score-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .score-bar-track {
+      height: 6px;
+      background: var(--panel-highest);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s var(--ease-apple);
+    }
+
+    .score-detail {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 0.5px solid var(--outline);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .score-row.open .score-detail {
+      display: block;
+    }
+
+    .kv-val {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      text-align: right;
+    }
+
+    /* History Search + Trend Canvas */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 0.5px solid var(--outline);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    .trend-canvas {
+      width: 100%;
+      height: 148px;
+      display: block;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--primary);
+      margin-top: 6px;
+    }
+
+    /* Bottom Apple Tab Bar */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--outline);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tabbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 58px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: color 0.16s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+    }
+
+    .tab-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Apple Alert / Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--sheet-backdrop);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeOnly 0.18s ease;
+    }
+
+    @keyframes fadeOnly {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--panel);
+      border-radius: var(--radius-dialog);
+      border: 0.5px solid var(--outline);
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-body {
+      padding: 20px 18px 16px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+
+    .modal-text {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 0.5px solid var(--outline);
+    }
+
+    .modal-actions.single {
+      grid-template-columns: 1fr;
+    }
+
+    .modal-btn {
+      border: none;
+      background: transparent;
+      padding: 13px 10px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .modal-btn:first-child {
+      border-right: 0.5px solid var(--outline);
+      font-weight: 500;
+    }
+
+    .modal-actions.single .modal-btn:first-child {
+      border-right: none;
+    }
+
+    .modal-btn.destructive {
+      color: var(--red);
+    }
+
+    .modal-btn:hover {
+      background: var(--panel-high);
+    }
+
+    /* Loading Overlay Sheet */
+    .loading-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid var(--outline);
+      border-top-color: var(--primary);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer-disclaimer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 22px 8px 6px;
+    }
+
+    .ai-box {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Voice as a Vital Sign</h1>
-        <div class="subtitle">Drop an audio recording to screen Respiratory, Neurological &amp; Cardiac acoustic markers</div>
-      </div>
-      <div class="pill"><span class="dot"></span><span id="model-status">Connecting to local model server...</span></div>
-    </header>
-
-    <div class="card">
-      <div id="dropzone" class="dropzone">
-        <strong>Drop an audio file here, or click to choose</strong>
-        <span>Supports WAV, MP3, M4A, OGG, FLAC, WebM (analyzed up to 30 seconds at 16 kHz)</span>
-        <input id="file-input" type="file" accept="audio/*" class="hidden" />
-      </div>
-
-      <div class="controls">
-        <button id="rec-btn">Record Mic (up to 30s)</button>
-        <button id="save-base-btn" disabled>Save Result to My Baseline</button>
-        <button id="clear-base-btn" class="hidden">Reset Saved Baseline</button>
-        <span id="base-info" style="font-size:0.82rem; color:var(--muted);"></span>
-      </div>
-
-      <div id="samples-row" class="samples hidden">
-        <span class="samples-label">Quick test samples:</span>
-      </div>
-
-      <audio id="player" controls></audio>
-      <div id="status" class="status"></div>
-    </div>
-
-    <div id="results" class="hidden">
-      <div id="triage-box" class="triage"></div>
-
-      <div id="ai-card" class="card ai-card">
-        <h3 class="section-title">
-          <span>AI Description &amp; Voice Summary (Optional)</span>
-          <span id="ai-model-tag" style="font-size:0.76rem; color:var(--muted); font-weight:400;">On demand</span>
-        </h3>
-        <div class="ai-actions">
-          <button id="explain-btn" class="primary">Get AI Description (Gemini)</button>
-          <button id="speak-btn">Listen (Gemini Voice)</button>
-          <span style="font-size:0.82rem; color:var(--muted);">
-            Tap to generate a plain-language explanation, or tap Listen to hear it spoken aloud.
-          </span>
+  <!-- Top Frosted Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <button id="backBtn" class="btn-link hidden" type="button" onclick="navigateBack()">&lsaquo; Back</button>
+        <div id="brandBadge" class="brand-icon">V</div>
+        <div style="min-width:0;">
+          <div id="topbarTitle" class="topbar-title">VoiceMed</div>
+          <span id="topbarSub" class="topbar-sub">Voice Vital Screening</span>
         </div>
-        <div id="ai-status" class="ai-status hidden"></div>
-        <div id="ai-text" class="ai-text hidden"></div>
-        <audio id="tts-player" controls></audio>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button id="serverStatusPill" class="pill neutral" type="button" onclick="switchTab('settings')">
+          <span class="pill-dot"></span>
+          <span id="serverStatusText">Connecting…</span>
+        </button>
+        <button id="clearHistoryTopBtn" class="btn-danger-ghost hidden" type="button" onclick="confirmClearHistory()">Clear</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="segmented" role="tablist">
+        <button id="inputModeRecord" class="seg-btn active" type="button" onclick="setInputMode('record')">Live Record</button>
+        <button id="inputModeUpload" class="seg-btn" type="button" onclick="setInputMode('upload')">Upload Audio</button>
       </div>
 
-      <div class="card">
-        <h3 class="section-title">
-          <span>Clinical Vocal Biomarkers</span>
-          <span id="clip-name" style="font-size:0.76rem; color:var(--muted); font-weight:400;"></span>
-        </h3>
-        <div id="bio-grid" class="bio-grid"></div>
+      <!-- Live Record Card -->
+      <div id="recordPanelWrap" class="panel panel-padded">
+        <div class="prompt-card">
+          <div>
+            <div id="promptStage" class="prompt-step">Prompt 1 of 3</div>
+            <div id="promptTitle" class="prompt-title">Say a steady "aaaa"</div>
+            <div id="promptSub" class="prompt-sub">10s sustained vowel · Hold phone 15 cm away</div>
+          </div>
+          <div id="promptDots" class="step-dots">
+            <span class="step-dot active"></span>
+            <span class="step-dot"></span>
+            <span class="step-dot"></span>
+          </div>
+        </div>
+
+        <div class="waveform-box">
+          <canvas id="waveCanvas" width="600" height="92"></canvas>
+          <div class="meter-footer">
+            <div>
+              <span id="recTimer" class="timer-display tabular">00:00.0</span>
+              <span id="recTarget" class="timer-target tabular">/ 00:30</span>
+            </div>
+            <span id="recQualityPill" class="pill neutral">
+              <span class="pill-dot"></span>
+              <span id="recQualityText">Find a quiet room</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="record-controls">
+          <button id="retakeBtn" class="btn btn-secondary hidden" type="button" onclick="resetRecorder()">Retake</button>
+          <button id="recordBtn" class="record-ring" type="button" onclick="toggleRecording()" aria-label="Record or Stop">
+            <span class="record-core"></span>
+          </button>
+          <button id="analyzeRecBtn" class="btn btn-primary hidden" style="width:auto; min-width:160px;" type="button" onclick="analyzeRecorded()">Analyze Recording</button>
+        </div>
+        <div id="recHint" style="text-align:center; font-size:12.5px; color:var(--text-secondary); margin-top:10px;">
+          Tap to start guided recording
+        </div>
       </div>
 
-      <div class="card">
-        <h3 class="section-title">
-          <span>Condition Screening &amp; Voice Insights</span>
-          <span style="font-size:0.78rem; color:var(--muted); font-weight:400;">Sorted highest to lowest score</span>
-        </h3>
-        <div id="disease-grid" class="disease-grid"></div>
+      <!-- Upload Audio Card -->
+      <div id="uploadPanelWrap" class="panel panel-padded hidden">
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <div class="dropzone-icon">&#9835;</div>
+          <div style="font-weight:600; font-size:15px;">Drop voice or heart recording here</div>
+          <div style="font-size:12.5px; color:var(--text-secondary); margin-top:4px;">Supports WAV, M4A, MP3, OGG, WebM (converted cleanly in browser)</div>
+          <input id="fileInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac" class="hidden" onchange="handleSelectedFile(this.files[0])" />
+        </div>
+
+        <div id="selectedFileRow" class="hidden" style="margin-top:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel-high); padding:10px 12px; border-radius:9px;">
+          <div style="min-width:0;">
+            <div id="selectedFileName" style="font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+            <div id="selectedFileMeta" style="font-size:12px; color:var(--text-secondary);"></div>
+          </div>
+          <button class="btn-link" type="button" onclick="clearSelectedFile()">Clear</button>
+        </div>
+
+        <button id="analyzeFileBtn" class="btn btn-primary hidden" style="margin-top:12px;" type="button" onclick="analyzeUploadedFile()">Analyze Audio</button>
+
+        <div id="samplesWrap" style="margin-top:14px;">
+          <div style="font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Demo Samples (Not saved to history)</div>
+          <div id="sampleChips" class="sample-chips"></div>
+        </div>
+      </div>
+
+      <!-- Home Loading Indicator -->
+      <div id="analyzingCard" class="panel hidden" style="margin-top:14px;">
+        <div class="loading-row">
+          <span class="spinner"></span>
+          <span id="analyzingText">Running WavLM screening & biomarkers…</span>
+        </div>
+      </div>
+
+      <!-- Error Banner -->
+      <div id="homeErrorBox" class="alert-box hidden"></div>
+
+      <!-- Recording Type -->
+      <div class="section-label"><span>Recording type</span></div>
+      <div class="panel">
+        <button class="row clickable" type="button" onclick="selectMode('voice')">
+          <div class="row-main">
+            <span class="row-title">Voice Screening</span>
+            <span class="row-sub">Neurological, vocal &amp; respiratory screening (phone mic)</span>
+          </div>
+          <span id="radio-voice" class="radio-dot selected"></span>
+        </button>
+        <div class="row-divider"></div>
+        <button class="row clickable" type="button" onclick="promptCardiacMode()">
+          <div class="row-main">
+            <span class="row-title">Heart Sound</span>
+            <span class="row-sub">Cardiac valve &amp; murmur screening (requires stethoscope)</span>
+          </div>
+          <span id="radio-cardiac" class="radio-dot"></span>
+        </button>
+      </div>
+
+      <!-- Symptoms (Optional) -->
+      <div class="section-label">
+        <span>Symptoms (Optional)</span>
+        <button id="clearSymptomsBtn" class="btn-link hidden" type="button" style="font-size:12px; text-transform:none;" onclick="clearSymptoms()">Reset</button>
+      </div>
+      <div class="panel" id="symptomsPanel"></div>
+      <div id="redFlagNotice" class="alert-box hidden">
+        <strong>Urgent warning symptoms selected</strong>
+        Seek prompt medical evaluation if you have chest pain, shortness of breath, or sudden slurred speech — regardless of screening scores.
+      </div>
+
+      <p id="homeDisclaimer" class="footer-disclaimer">Research screening aid · Not a medical diagnosis</p>
+    </section>
+
+    <!-- ==================== RESULT VIEW ==================== -->
+    <section id="view-result" class="view">
+      <div class="segmented">
+        <button id="resTabSummary" class="seg-btn active" type="button" onclick="setResultTab('summary')">Summary</button>
+        <button id="resTabDetails" class="seg-btn" type="button" onclick="setResultTab('details')">Details</button>
+      </div>
+
+      <p id="resDemoNotice" class="hidden" style="margin:0 0 10px; font-size:12.5px; color:var(--orange); font-weight:600; text-align:center;">
+        Sample recording · Demo only (not saved to personal history or 30-day baseline)
+      </p>
+
+      <!-- SUMMARY TAB -->
+      <div id="resSummaryWrap">
+        <div class="panel panel-padded">
+          <div class="summary-card-top">
+            <span id="resStatusPill" class="pill green"><span class="pill-dot"></span><span id="resStatusLabel">Monitor</span></span>
+            <span id="resQualityPill" class="pill neutral"><span class="pill-dot"></span><span id="resQualityLabel">Quality OK</span></span>
+          </div>
+          <h2 id="resHeadline" class="summary-headline">—</h2>
+          <p id="resAction" class="summary-action">—</p>
+          <ul id="resObservations" style="margin:10px 0 0; padding-left:18px; font-size:13.5px; color:var(--text-secondary);"></ul>
+          <div id="resRedFlagsBox" class="alert-box hidden"></div>
+        </div>
+
+        <!-- Gemini AI Summary & Voice -->
+        <div class="section-label">
+          <span>AI Summary</span>
+          <span id="resAiBadge" style="font-size:11px; text-transform:none; color:var(--text-secondary);">Gemini</span>
+        </div>
+        <div class="panel panel-padded">
+          <div id="aiPlaceholder" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <span id="aiPromptHint" style="font-size:13.5px; color:var(--text-secondary);">Generate a plain-language summary of these findings.</span>
+            <button id="aiExplainBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:13.5px;" type="button" onclick="fetchAiExplanation()">Explain with AI</button>
+          </div>
+          <div id="aiLoading" class="loading-row hidden" style="padding:6px 0;">
+            <span class="spinner"></span>
+            <span>Generating plain-language summary…</span>
+          </div>
+          <div id="aiContentWrap" class="hidden">
+            <div id="aiDescription" class="ai-box"></div>
+            <div style="display:flex; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap;">
+              <button id="aiSpeakBtn" class="btn btn-secondary" style="padding:8px 14px; font-size:13.5px;" type="button" onclick="speakAiExplanation()">Listen</button>
+              <audio id="ttsAudio" controls class="hidden" style="height:34px; max-width:100%;"></audio>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Scores -->
+        <div class="section-label">
+          <span>Model scores</span>
+          <button id="toggleAllScoresBtn" class="btn-link" type="button" style="font-size:12.5px; text-transform:none;" onclick="toggleAllScores()"></button>
+        </div>
+        <div id="scoresPanel" class="panel"></div>
+
+        <button class="btn btn-primary" style="margin-top:18px;" type="button" onclick="navigateBack()">Done</button>
+      </div>
+
+      <!-- DETAILS TAB -->
+      <div id="resDetailsWrap" class="hidden">
+        <div class="section-label"><span>Audio quality</span></div>
+        <div id="detailQualityPanel" class="panel"></div>
+
+        <div id="detailBiomarkersSection">
+          <div class="section-label"><span>Voice measurements</span></div>
+          <div id="detailBiomarkersPanel" class="panel"></div>
+        </div>
+
+        <div class="section-label"><span>30-Day Baseline</span></div>
+        <div id="detailBaselinePanel" class="panel"></div>
+
+        <div class="section-label">
+          <span>About these scores</span>
+          <button id="toggleAucBtn" class="btn-link" type="button" style="font-size:12.5px; text-transform:none;" onclick="toggleAucTable()">Show model test results</button>
+        </div>
+        <div class="panel panel-padded" style="font-size:13px; color:var(--text-secondary);">
+          Scores show model confidence from 0 to 100 based on acoustic similarity to training datasets and symptom escalation rules. Research screening aid — not a medical diagnosis.
+          <div id="aucTableWrap" class="hidden" style="margin-top:12px; border-top:0.5px solid var(--outline); padding-top:8px;"></div>
+        </div>
+      </div>
+
+      <p id="resDisclaimer" class="footer-disclaimer"></p>
+    </section>
+
+    <!-- ==================== HISTORY VIEW ==================== -->
+    <section id="view-history" class="view">
+      <div class="search-box">
+        <span style="color:var(--text-secondary);">&#128269;</span>
+        <input id="historySearch" type="search" placeholder="Search results" oninput="renderHistory()" />
+      </div>
+
+      <div class="segmented">
+        <button id="histFilterAll" class="seg-btn active" type="button" onclick="setHistoryFilter('all')">All</button>
+        <button id="histFilterVoice" class="seg-btn" type="button" onclick="setHistoryFilter('voice')">Voice</button>
+        <button id="histFilterHeart" class="seg-btn" type="button" onclick="setHistoryFilter('cardiac')">Heart</button>
+      </div>
+
+      <div id="historyTrendsWrap"></div>
+
+      <div class="section-label"><span id="historyCountLabel">Recent results</span></div>
+      <div id="historyListPanel" class="panel"></div>
+    </section>
+
+    <!-- ==================== SETTINGS VIEW ==================== -->
+    <section id="view-settings" class="view">
+      <div class="section-label"><span>Appearance</span></div>
+      <div class="panel">
+        <button class="row clickable" type="button" onclick="setThemePref('system')">
+          <span class="row-title">Match system</span>
+          <span id="theme-radio-system" class="radio-dot"></span>
+        </button>
+        <div class="row-divider"></div>
+        <button class="row clickable" type="button" onclick="setThemePref('dark')">
+          <span class="row-title">Dark</span>
+          <span id="theme-radio-dark" class="radio-dot"></span>
+        </button>
+        <div class="row-divider"></div>
+        <button class="row clickable" type="button" onclick="setThemePref('light')">
+          <span class="row-title">Light</span>
+          <span id="theme-radio-light" class="radio-dot"></span>
+        </button>
+      </div>
+
+      <div class="section-label"><span>Server &amp; Model Status</span></div>
+      <div id="settingsServerPanel" class="panel"></div>
+
+      <div class="section-label"><span>Data &amp; Privacy</span></div>
+      <div class="panel">
+        <button class="row clickable" type="button" onclick="confirmClearHistory()">
+          <div class="row-main">
+            <span class="row-title" style="color:var(--red);">Clear Local History</span>
+            <span class="row-sub">Deletes saved screenings and 30-day baseline from this browser</span>
+          </div>
+        </button>
+      </div>
+
+      <p class="footer-disclaimer">VoiceMed Web · Research screening aid · Not a medical diagnosis</p>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav id="tabbar" class="tabbar">
+    <div class="tabbar-inner">
+      <button id="tab-home" class="tab-btn active" type="button" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
+        </svg>
+        <span>VoiceMed</span>
+      </button>
+      <button id="tab-history" class="tab-btn" type="button" onclick="switchTab('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span>History</span>
+      </button>
+      <button id="tab-settings" class="tab-btn" type="button" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Apple Confirmation Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-body">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <p id="modalText" class="modal-text"></p>
+      </div>
+      <div id="modalActions" class="modal-actions">
+        <button id="modalCancel" class="modal-btn" type="button" onclick="closeModal()">Cancel</button>
+        <button id="modalConfirm" class="modal-btn" type="button">OK</button>
       </div>
     </div>
   </div>
 
   <script>
-    const BASELINE_KEY = "voice_vital_baseline_v1";
-    const dropzone = document.getElementById("dropzone");
-    const fileInput = document.getElementById("file-input");
-    const recBtn = document.getElementById("rec-btn");
-    const saveBaseBtn = document.getElementById("save-base-btn");
-    const clearBaseBtn = document.getElementById("clear-base-btn");
-    const baseInfo = document.getElementById("base-info");
-    const statusEl = document.getElementById("status");
-    const player = document.getElementById("player");
-    const resultsEl = document.getElementById("results");
-    const samplesRow = document.getElementById("samples-row");
-    const explainBtn = document.getElementById("explain-btn");
-    const speakBtn = document.getElementById("speak-btn");
-    const aiStatusEl = document.getElementById("ai-status");
-    const aiTextEl = document.getElementById("ai-text");
-    const aiModelTag = document.getElementById("ai-model-tag");
-    const ttsPlayer = document.getElementById("tts-player");
+    const STORAGE_HISTORY_KEY = "voicemed_history_v1";
+    const STORAGE_THEME_KEY = "voicemed_theme_v1";
+    const BAR_COUNT = 46;
 
-    let lastResult = null;
-    let aiDescription = "";
-    let ttsAudioUrl = null;
-    let mediaRecorder = null;
-    let recChunks = [];
-    let recTimer = null;
+    const VOICE_PROMPTS = [
+      { title: 'Say a steady "aaaa"', sub: "10s sustained vowel · Hold phone 15 cm away", sec: 10 },
+      { title: "Count slowly 1 to 20", sub: "10s natural speaking pace", sec: 10 },
+      { title: "Deep breath, then one cough", sub: "10s respiratory check", sec: 10 }
+    ];
+    const CARDIAC_PROMPTS = [
+      { title: "Hold stethoscope steady on chest", sub: "20s clean heart sounds · Minimize movement", sec: 20 }
+    ];
 
-    function scoreColor(val) {
-      if (val >= 0.65) return "var(--high)";
-      if (val >= 0.35) return "var(--warn)";
-      return "var(--good)";
+    const SYMPTOM_ITEMS = [
+      { key: "fever", label: "Fever", red: false },
+      { key: "persistent_cough", label: "Cough > 2 weeks", red: false },
+      { key: "shortness_of_breath", label: "Shortness of breath", red: true },
+      { key: "chest_pain", label: "Chest pain", red: true },
+      { key: "sudden_slurring", label: "Sudden slurred speech", red: true }
+    ];
+
+    const state = {
+      activeTab: "home",
+      prevTab: "home",
+      inResult: false,
+      inputMode: "record",
+      mode: "voice",
+      symptoms: {
+        fever: false,
+        persistent_cough: false,
+        shortness_of_breath: false,
+        chest_pain: false,
+        sudden_slurring: false
+      },
+      health: null,
+      selectedFile: null,
+      currentResult: null,
+      resultTab: "summary",
+      showAllScores: false,
+      showAucTable: false,
+      historyFilter: "all",
+      history: loadHistory(),
+      // Recorder
+      recording: false,
+      recordedWav: null,
+      mediaStream: null,
+      audioCtx: null,
+      processor: null,
+      chunks: [],
+      sampleRate: 48000,
+      recStartMs: 0,
+      recRaf: null,
+      bars: new Array(BAR_COUNT).fill(0),
+      rmsDb: -90,
+      noiseDb: -90,
+      peak: 0
+    };
+
+    /* ==================== THEME ==================== */
+    const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme() {
+      const pref = localStorage.getItem(STORAGE_THEME_KEY) || "system";
+      const isDark = pref === "dark" || (pref === "system" && systemDarkQuery.matches);
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      ["system", "dark", "light"].forEach(k => {
+        const el = document.getElementById(`theme-radio-${k}`);
+        if (el) el.classList.toggle("selected", k === pref);
+      });
+      drawWaveform();
+      if (state.activeTab === "history") renderHistory();
     }
-
-    function getBaseline() {
-      try { return JSON.parse(localStorage.getItem(BASELINE_KEY) || "null"); }
-      catch { return null; }
+    function setThemePref(pref) {
+      localStorage.setItem(STORAGE_THEME_KEY, pref);
+      applyTheme();
     }
+    systemDarkQuery.addEventListener("change", applyTheme);
 
-    function updateBaselineBadge() {
-      const b = getBaseline();
-      if (b && b.count > 0) {
-        baseInfo.textContent = `Baseline saved (${b.count} recording${b.count > 1 ? "s" : ""})`;
-        clearBaseBtn.classList.remove("hidden");
-      } else {
-        baseInfo.textContent = "No personal baseline saved yet";
-        clearBaseBtn.classList.add("hidden");
-      }
-    }
+    /* ==================== INIT ==================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme();
+      renderSymptoms();
+      updatePromptUI(0);
+      drawWaveform();
+      setupDropzone();
+      fetchHealth();
+    });
 
-    function encodeWav16k(floatSamples, srcRate) {
-      const targetRate = 16000;
-      let samples = floatSamples;
-      if (srcRate !== targetRate) {
-        const ratio = srcRate / targetRate;
-        const outLen = Math.max(1, Math.floor(floatSamples.length / ratio));
-        samples = new Float32Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          const pos = i * ratio;
-          const idx = Math.floor(pos);
-          const frac = pos - idx;
-          const s0 = floatSamples[idx] || 0;
-          const s1 = floatSamples[Math.min(idx + 1, floatSamples.length - 1)] || s0;
-          samples[i] = s0 + (s1 - s0) * frac;
-        }
-      }
-      const maxSamples = targetRate * 30;
-      if (samples.length > maxSamples) samples = samples.slice(0, maxSamples);
-
-      const buf = new ArrayBuffer(44 + samples.length * 2);
-      const view = new DataView(buf);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, "RIFF");
-      view.setUint32(4, 36 + samples.length * 2, true);
-      writeStr(8, "WAVE");
-      writeStr(12, "fmt ");
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, targetRate, true);
-      view.setUint32(28, targetRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, "data");
-      view.setUint32(40, samples.length * 2, true);
-      let offset = 44;
-      for (let i = 0; i < samples.length; i++, offset += 2) {
-        const clamped = Math.max(-1, Math.min(1, samples[i]));
-        view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
-      }
-      return new Blob([buf], { type: "audio/wav" });
-    }
-
-    async function toUploadBlob(file) {
+    async function fetchHealth() {
+      const pill = document.getElementById("serverStatusPill");
+      const text = document.getElementById("serverStatusText");
       try {
-        const arr = await file.arrayBuffer();
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const decoded = await ctx.decodeAudioData(arr.slice(0));
-        await ctx.close();
-        const ch0 = decoded.getChannelData(0);
-        const wavBlob = encodeWav16k(ch0, decoded.sampleRate);
-        return { blob: wavBlob, name: (file.name || "recording").replace(/\.[^.]+$/, "") + ".wav" };
-      } catch {
-        return { blob: file, name: file.name || "upload.wav" };
+        const res = await fetch("/api/health");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.health = data;
+        pill.className = "pill green";
+        text.textContent = `Ready · ${String(data.device || "cpu").toUpperCase()}`;
+        if (data.disclaimer) {
+          document.getElementById("homeDisclaimer").textContent = data.disclaimer;
+        }
+        renderSamples();
+        renderSettingsServer();
+      } catch (err) {
+        pill.className = "pill red";
+        text.textContent = "Server offline";
+        renderSettingsServer();
       }
     }
 
-    async function analyzeBlob(file) {
-      statusEl.className = "status";
-      statusEl.textContent = "Decoding audio and running WavLM + biomarkers...";
-      player.src = URL.createObjectURL(file);
-      player.style.display = "block";
-
-      const prepared = await toUploadBlob(file);
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "X-Filename": prepared.name },
-        body: prepared.blob,
+    /* ==================== NAVIGATION ==================== */
+    function switchTab(tab) {
+      state.inResult = false;
+      state.activeTab = tab;
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      ["home", "history", "settings"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Analysis failed");
-      renderResult(data);
-    }
+      document.getElementById("backBtn").classList.add("hidden");
+      document.getElementById("brandBadge").classList.remove("hidden");
+      document.getElementById("tabbar").classList.remove("hidden");
 
-    async function analyzeSample(key) {
-      statusEl.className = "status";
-      statusEl.textContent = `Running screening on sample '${key}'...`;
-      player.style.display = "none";
-      const res = await fetch(`/api/analyze?sample=${encodeURIComponent(key)}`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Sample analysis failed");
-      renderResult(data);
-    }
-
-    function resetAiPanel() {
-      aiDescription = "";
-      aiTextEl.textContent = "";
-      aiTextEl.classList.add("hidden");
-      aiStatusEl.textContent = "";
-      aiStatusEl.className = "ai-status hidden";
-      aiModelTag.textContent = "On demand";
-      ttsPlayer.pause();
-      ttsPlayer.removeAttribute("src");
-      ttsPlayer.style.display = "none";
-      if (ttsAudioUrl) {
-        URL.revokeObjectURL(ttsAudioUrl);
-        ttsAudioUrl = null;
-      }
-    }
-
-    async function ensureExplanation() {
-      if (aiDescription) return aiDescription;
-      if (!lastResult) throw new Error("Analyze an audio sample first.");
-      aiStatusEl.className = "ai-status";
-      aiStatusEl.textContent = "Generating plain-language description with Gemini...";
-      const res = await fetch("/api/explain", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ result: lastResult }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not generate AI description.");
-      aiDescription = data.description || "";
-      aiTextEl.textContent = aiDescription;
-      aiTextEl.classList.remove("hidden");
-      aiModelTag.textContent = `Gemini (${data.model || "gemini"})`;
-      aiStatusEl.textContent = "Description ready. Tap 'Listen (Gemini Voice)' if you want audio playback.";
-      return aiDescription;
-    }
-
-    function renderResult(data, resetAi = true) {
-      lastResult = data;
-      if (resetAi) resetAiPanel();
-      saveBaseBtn.disabled = false;
-      statusEl.className = "status";
-      statusEl.textContent = `Analysis complete (${data.device.toUpperCase()}).`;
-      resultsEl.classList.remove("hidden");
-      document.getElementById("clip-name").textContent = data.file;
-
-      // Triage banner
-      const t = data.triage;
-      const triageBox = document.getElementById("triage-box");
-      triageBox.className = `triage ${t.level}`;
-      triageBox.innerHTML = `
-        <span class="triage-badge">${t.level} screening level</span>
-        <h2>${t.headline}</h2>
-        <p>${t.action}</p>
-        <ul class="obs-list">${t.observations.map(o => `<li>${o}</li>`).join("")}</ul>
-        <div class="disclaimer">${t.disclaimer}</div>
-      `;
-
-      // Biomarkers
-      const b = data.biomarkers;
-      const base = getBaseline();
-      const delta = (key, unit, higherBad = null) => {
-        if (!base || base[key] === undefined) return "";
-        const d = +(b[key] - base[key]).toFixed(2);
-        if (d === 0) return `<div class="bio-delta">Matches baseline (${base[key]}${unit})</div>`;
-        const sign = d > 0 ? "+" : "";
-        return `<div class="bio-delta">${sign}${d}${unit} vs baseline (${base[key]}${unit})</div>`;
+      const titles = {
+        home: ["VoiceMed", "Voice Vital Screening"],
+        history: ["History", "Saved Screenings & Trends"],
+        settings: ["Settings", "Appearance & Server Status"]
       };
-      const items = [
-        ["Duration", `${b.duration_sec}s`, delta("duration_sec", "s")],
-        ["Median Pitch", `${b.pitch_median_hz} Hz`, delta("pitch_median_hz", " Hz")],
-        ["Pitch Range", `${b.pitch_range_hz} Hz`, delta("pitch_range_hz", " Hz")],
-        ["Speech Rate", `${b.speech_rate_sps} /s`, delta("speech_rate_sps", " /s")],
-        ["Breath Pauses", `${b.pause_count} (${b.avg_pause_sec}s)`, delta("pause_count", "")],
-        ["Jitter (Pitch)", `${b.jitter_pct}%`, delta("jitter_pct", "%")],
-        ["Shimmer (Amp)", `${b.shimmer_pct}%`, delta("shimmer_pct", "%")],
-        ["HNR (Clarity)", `${b.hnr_db} dB`, delta("hnr_db", " dB")],
-      ];
-      document.getElementById("bio-grid").innerHTML = items.map(([lbl, val, d]) => `
-        <div class="bio-item">
-          <div class="bio-label">${lbl}</div>
-          <div class="bio-val">${val}</div>
-          ${d}
-        </div>
-      `).join("");
+      document.getElementById("topbarTitle").textContent = titles[tab][0];
+      document.getElementById("topbarSub").textContent = titles[tab][1];
+      document.getElementById("clearHistoryTopBtn").classList.toggle("hidden", tab !== "history" || state.history.length === 0);
+      document.getElementById("serverStatusPill").classList.toggle("hidden", tab === "history" && state.history.length > 0);
 
-      // Stage 2 disease cards
-      const sorted = Object.entries(data.stage2).sort((a, b) => b[1].score - a[1].score);
-      document.getElementById("disease-grid").innerHTML = sorted.map(([key, item]) => {
-        const info = item.info || {};
-        const pct = (item.score * 100).toFixed(1);
-        const col = scoreColor(item.score);
-        const cues = (info.vocal_cues || []).map(c => `<li>${c}</li>`).join("");
-        const ev = item.evidence || {};
-        return `
-          <div class="disease-card">
-            <div class="disease-top">
-              <div>
-                <div class="disease-name">${info.name || key}</div>
-                <div class="disease-cluster">${info.cluster || item.category}</div>
-              </div>
-              <div class="score-num" style="color:${col}">${pct}%</div>
+      if (tab === "history") renderHistory();
+      if (tab === "settings") renderSettingsServer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openResultView(res) {
+      state.prevTab = state.activeTab;
+      state.inResult = true;
+      state.currentResult = res;
+      state.showAllScores = false;
+      state.showAucTable = false;
+      state.resultTab = "summary";
+
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById("view-result").classList.add("active");
+      document.getElementById("backBtn").classList.remove("hidden");
+      document.getElementById("brandBadge").classList.add("hidden");
+      document.getElementById("tabbar").classList.add("hidden");
+      document.getElementById("clearHistoryTopBtn").classList.add("hidden");
+      document.getElementById("serverStatusPill").classList.remove("hidden");
+      document.getElementById("topbarTitle").textContent = res.demo ? "Demo Result" : "Result";
+      document.getElementById("topbarSub").textContent = res.demo ? "Sample · Not your result" : (res.file || "Recording");
+
+      setResultTab("summary");
+      renderResult();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function navigateBack() {
+      switchTab(state.prevTab || "home");
+    }
+
+    /* ==================== HOME CONTROLS ==================== */
+    function setInputMode(m) {
+      if (state.recording) stopRecording(false);
+      state.inputMode = m;
+      document.getElementById("inputModeRecord").classList.toggle("active", m === "record");
+      document.getElementById("inputModeUpload").classList.toggle("active", m === "upload");
+      document.getElementById("recordPanelWrap").classList.toggle("hidden", m !== "record");
+      document.getElementById("uploadPanelWrap").classList.toggle("hidden", m !== "upload");
+    }
+
+    function selectMode(m) {
+      if (state.recording) stopRecording(false);
+      state.mode = m;
+      document.getElementById("radio-voice").classList.toggle("selected", m === "voice");
+      document.getElementById("radio-cardiac").classList.toggle("selected", m === "cardiac");
+      resetRecorder();
+      updatePromptUI(0);
+      renderSamples();
+    }
+
+    function promptCardiacMode() {
+      if (state.mode === "cardiac") return;
+      showModal({
+        title: "Stethoscope required",
+        text: "Heart sound screening needs an electronic or acoustic stethoscope attachment against the chest. Standard phone mics work only for Voice Screening.",
+        confirmText: "Use Heart Mode",
+        onConfirm: () => selectMode("cardiac")
+      });
+    }
+
+    function renderSymptoms() {
+      const panel = document.getElementById("symptomsPanel");
+      panel.innerHTML = SYMPTOM_ITEMS.map((item, idx) => `
+        ${idx > 0 ? '<div class="row-divider"></div>' : ""}
+        <label class="row clickable" style="cursor:pointer;">
+          <div class="row-main">
+            <span class="row-title">${item.label}</span>
+            ${item.red ? '<span class="row-sub" style="color:var(--soft-red);">Urgent red-flag symptom</span>' : ""}
+          </div>
+          <span class="switch">
+            <input type="checkbox" ${state.symptoms[item.key] ? "checked" : ""} onchange="toggleSymptom('${item.key}', this.checked)" />
+            <span class="slider ${item.red ? "red-toggle" : ""}"></span>
+          </span>
+        </label>
+      `).join("");
+      updateRedFlagBanner();
+    }
+
+    function toggleSymptom(key, val) {
+      state.symptoms[key] = Boolean(val);
+      updateRedFlagBanner();
+    }
+
+    function clearSymptoms() {
+      Object.keys(state.symptoms).forEach(k => state.symptoms[k] = false);
+      renderSymptoms();
+    }
+
+    function updateRedFlagBanner() {
+      const any = Object.values(state.symptoms).some(Boolean);
+      const red = state.symptoms.chest_pain || state.symptoms.shortness_of_breath || state.symptoms.sudden_slurring;
+      document.getElementById("clearSymptomsBtn").classList.toggle("hidden", !any);
+      document.getElementById("redFlagNotice").classList.toggle("hidden", !red);
+    }
+
+    function renderSamples() {
+      const chips = document.getElementById("sampleChips");
+      const wrap = document.getElementById("samplesWrap");
+      const allSamples = (state.health && state.health.samples) || [];
+      const filtered = allSamples.filter(s => s.mode === state.mode);
+      wrap.classList.toggle("hidden", filtered.length === 0);
+      chips.innerHTML = filtered.map(s => `
+        <button class="sample-chip" type="button" onclick="analyzeSample('${escapeHtml(s.key)}')">${escapeHtml(s.label)}</button>
+      `).join("");
+    }
+
+    /* ==================== LIVE RECORDER ==================== */
+    function updatePromptUI(elapsedSec) {
+      const prompts = state.mode === "cardiac" ? CARDIAC_PROMPTS : VOICE_PROMPTS;
+      const totalSec = prompts.reduce((a, b) => a + b.sec, 0);
+      let acc = 0;
+      let idx = prompts.length - 1;
+      for (let i = 0; i < prompts.length; i++) {
+        acc += prompts[i].sec;
+        if (elapsedSec < acc) { idx = i; break; }
+      }
+      const p = prompts[idx];
+      document.getElementById("promptStage").textContent = `Prompt ${idx + 1} of ${prompts.length}`;
+      document.getElementById("promptTitle").textContent = p.title;
+      document.getElementById("promptSub").textContent = p.sub;
+      document.getElementById("recTarget").textContent = `/ ${formatClock(totalSec, false)}`;
+      document.getElementById("promptDots").innerHTML = prompts.map((_, i) =>
+        `<span class="step-dot ${i < idx ? "done" : (i === idx ? "active" : "")}"></span>`
+      ).join("");
+    }
+
+    async function toggleRecording() {
+      if (state.recording) {
+        stopRecording(true);
+      } else {
+        await startRecording();
+      }
+    }
+
+    async function startRecording() {
+      hideHomeError();
+      resetRecorder();
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+        });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const source = ctx.createMediaStreamSource(stream);
+        const proc = ctx.createScriptProcessor(2048, 1, 1);
+
+        state.mediaStream = stream;
+        state.audioCtx = ctx;
+        state.processor = proc;
+        state.sampleRate = ctx.sampleRate || 48000;
+        state.chunks = [];
+        state.bars = new Array(BAR_COUNT).fill(0);
+        state.recording = true;
+        state.recStartMs = performance.now();
+        state.noiseDb = -90;
+        state.peak = 0;
+
+        proc.onaudioprocess = (ev) => {
+          if (!state.recording) return;
+          const buf = ev.inputBuffer.getChannelData(0);
+          state.chunks.push(new Float32Array(buf));
+          let sumSq = 0;
+          let peak = 0;
+          for (let i = 0; i < buf.length; i++) {
+            const v = Math.abs(buf[i]);
+            sumSq += buf[i] * buf[i];
+            if (v > peak) peak = v;
+          }
+          const rms = Math.sqrt(sumSq / buf.length);
+          const db = rms > 1e-6 ? 20 * Math.log10(rms) : -90;
+          state.rmsDb = db;
+          state.peak = peak;
+          const norm = Math.max(0.04, Math.min(1, (db + 58) / 48));
+          state.bars.push(norm);
+          if (state.bars.length > BAR_COUNT) state.bars.shift();
+          const elapsed = (performance.now() - state.recStartMs) / 1000;
+          if (elapsed < 2.0) {
+            state.noiseDb = Math.max(state.noiseDb, db);
+          }
+        };
+
+        source.connect(proc);
+        proc.connect(ctx.destination);
+
+        document.getElementById("recordBtn").classList.add("recording");
+        document.getElementById("recHint").textContent = "Recording… tap stop when finished";
+        tickRecorder();
+      } catch (err) {
+        showHomeError("Microphone permission denied or unavailable. Use Upload Audio or check browser mic access.");
+      }
+    }
+
+    function tickRecorder() {
+      if (!state.recording) return;
+      const elapsed = (performance.now() - state.recStartMs) / 1000;
+      const target = state.mode === "cardiac" ? 20 : 30;
+      document.getElementById("recTimer").textContent = formatClock(elapsed, true);
+      updatePromptUI(elapsed);
+      updateLiveQualityPill(elapsed);
+      drawWaveform();
+
+      if (elapsed >= target) {
+        stopRecording(true);
+        return;
+      }
+      state.recRaf = requestAnimationFrame(tickRecorder);
+    }
+
+    function stopRecording(keepAudio) {
+      state.recording = false;
+      if (state.recRaf) cancelAnimationFrame(state.recRaf);
+      document.getElementById("recordBtn").classList.remove("recording");
+
+      if (state.processor) {
+        try { state.processor.disconnect(); } catch (_) {}
+      }
+      if (state.audioCtx) {
+        try { state.audioCtx.close(); } catch (_) {}
+      }
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach(t => t.stop());
+      }
+
+      if (keepAudio && state.chunks.length > 0) {
+        const merged = mergeFloat32(state.chunks);
+        const wavBlob = encodeWav16k(merged, state.sampleRate);
+        const dur = merged.length / state.sampleRate;
+        state.recordedWav = wavBlob;
+        document.getElementById("retakeBtn").classList.remove("hidden");
+        document.getElementById("analyzeRecBtn").classList.remove("hidden");
+        document.getElementById("recHint").textContent = `Captured ${dur.toFixed(1)}s · Ready to analyze`;
+        updateLiveQualityPill(dur, true);
+        drawWaveform();
+      } else {
+        resetRecorder();
+      }
+    }
+
+    function resetRecorder() {
+      state.recordedWav = null;
+      state.chunks = [];
+      state.bars = new Array(BAR_COUNT).fill(0);
+      state.rmsDb = -90;
+      state.peak = 0;
+      document.getElementById("recTimer").textContent = "00:00.0";
+      document.getElementById("retakeBtn").classList.add("hidden");
+      document.getElementById("analyzeRecBtn").classList.add("hidden");
+      document.getElementById("recHint").textContent = "Tap to start guided recording";
+      const pill = document.getElementById("recQualityPill");
+      pill.className = "pill neutral";
+      document.getElementById("recQualityText").textContent = "Find a quiet room";
+      updatePromptUI(0);
+      drawWaveform();
+    }
+
+    function updateLiveQualityPill(elapsed, finished = false) {
+      const pill = document.getElementById("recQualityPill");
+      const text = document.getElementById("recQualityText");
+      const noiseLimit = state.mode === "cardiac" ? -20 : -35;
+      const quietLimit = state.mode === "cardiac" ? -40 : -45;
+
+      if (state.peak > 0.96) {
+        pill.className = "pill red";
+        text.textContent = "Clipping";
+      } else if (state.rmsDb > noiseLimit && elapsed < 2.0) {
+        pill.className = "pill orange";
+        text.textContent = "Too noisy";
+      } else if (state.rmsDb < quietLimit) {
+        pill.className = "pill orange";
+        text.textContent = "Too quiet";
+      } else if (finished) {
+        pill.className = "pill green";
+        text.textContent = `Ready (${formatClock(elapsed, true)})`;
+      } else {
+        pill.className = "pill green";
+        text.textContent = "Good level";
+      }
+    }
+
+    function drawWaveform() {
+      const canvas = document.getElementById("waveCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cs = getComputedStyle(document.documentElement);
+      const activeColor = state.peak > 0.96
+        ? cs.getPropertyValue("--red").trim()
+        : (state.recording ? cs.getPropertyValue("--pink").trim() : cs.getPropertyValue("--teal").trim());
+      const idleColor = cs.getPropertyValue("--wave-inactive").trim();
+
+      const slot = w / BAR_COUNT;
+      const barW = Math.max(2 * dpr, slot * 0.56);
+      const midY = h / 2;
+
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const amp = state.bars[i] || 0;
+        const bh = Math.max(4 * dpr, amp * (h * 0.88));
+        const x = i * slot + (slot - barW) / 2;
+        const y = midY - bh / 2;
+        ctx.fillStyle = amp > 0 ? activeColor : idleColor;
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, bh, barW / 2);
+        ctx.fill();
+      }
+    }
+
+    /* ==================== UPLOAD & ANALYZE ==================== */
+    function setupDropzone() {
+      const dz = document.getElementById("dropzone");
+      ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.add("dragover");
+      }));
+      ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+      }));
+      dz.addEventListener("drop", e => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        if (file) handleSelectedFile(file);
+      });
+    }
+
+    function handleSelectedFile(file) {
+      if (!file) return;
+      state.selectedFile = file;
+      document.getElementById("selectedFileName").textContent = file.name;
+      document.getElementById("selectedFileMeta").textContent = `${(file.size / 1024).toFixed(1)} KB`;
+      document.getElementById("selectedFileRow").classList.remove("hidden");
+      document.getElementById("analyzeFileBtn").classList.remove("hidden");
+      hideHomeError();
+    }
+
+    function clearSelectedFile() {
+      state.selectedFile = null;
+      document.getElementById("fileInput").value = "";
+      document.getElementById("selectedFileRow").classList.add("hidden");
+      document.getElementById("analyzeFileBtn").classList.add("hidden");
+    }
+
+    async function analyzeRecorded() {
+      if (!state.recordedWav) return;
+      await postAudioForAnalysis(state.recordedWav, `live_${state.mode}.wav`);
+    }
+
+    async function analyzeUploadedFile() {
+      if (!state.selectedFile) return;
+      let payload = state.selectedFile;
+      let filename = state.selectedFile.name;
+      try {
+        const buf = await state.selectedFile.arrayBuffer();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const decoded = await ctx.decodeAudioData(buf.slice(0));
+        await ctx.close();
+        const mono = mixToMono(decoded);
+        payload = encodeWav16k(mono, decoded.sampleRate);
+        filename = filename.replace(/\.[^.]+$/, "") + ".wav";
+      } catch (_) {
+        // Fallback: upload raw bytes for server librosa decoding
+      }
+      await postAudioForAnalysis(payload, filename);
+    }
+
+    async function analyzeSample(sampleKey) {
+      hideHomeError();
+      setAnalyzing(true, "Loading sample recording…");
+      try {
+        const q = new URLSearchParams({ sample: sampleKey, mode: state.mode });
+        const res = await fetch(`/api/analyze?${q.toString()}`, {
+          method: "POST",
+          headers: { "X-Symptoms": JSON.stringify(state.symptoms) }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        openResultView(data);
+      } catch (err) {
+        showHomeError(`Sample analysis failed: ${err.message}`);
+      } finally {
+        setAnalyzing(false);
+      }
+    }
+
+    async function postAudioForAnalysis(blobOrFile, filename) {
+      hideHomeError();
+      setAnalyzing(true, "Checking audio quality & extracting biomarkers…");
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-Filename": filename,
+            "X-Mode": state.mode,
+            "X-Symptoms": JSON.stringify(state.symptoms)
+          },
+          body: blobOrFile
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        if (!data.demo) {
+          saveToHistory(data);
+        }
+        openResultView(data);
+      } catch (err) {
+        showHomeError(`Analysis failed: ${err.message}`);
+      } finally {
+        setAnalyzing(false);
+      }
+    }
+
+    function setAnalyzing(on, msg = "") {
+      document.getElementById("analyzingCard").classList.toggle("hidden", !on);
+      if (msg) document.getElementById("analyzingText").textContent = msg;
+      document.getElementById("analyzeRecBtn").disabled = on;
+      document.getElementById("analyzeFileBtn").disabled = on;
+    }
+
+    function showHomeError(msg) {
+      const box = document.getElementById("homeErrorBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function hideHomeError() {
+      document.getElementById("homeErrorBox").classList.add("hidden");
+    }
+
+    /* ==================== RESULT RENDERING ==================== */
+    function setResultTab(tab) {
+      state.resultTab = tab;
+      document.getElementById("resTabSummary").classList.toggle("active", tab === "summary");
+      document.getElementById("resTabDetails").classList.toggle("active", tab === "details");
+      document.getElementById("resSummaryWrap").classList.toggle("hidden", tab !== "summary");
+      document.getElementById("resDetailsWrap").classList.toggle("hidden", tab !== "details");
+    }
+
+    function renderResult() {
+      const res = state.currentResult;
+      if (!res) return;
+
+      document.getElementById("resDemoNotice").classList.toggle("hidden", !res.demo);
+      document.getElementById("resDisclaimer").textContent = res.disclaimer || "Research screening aid · Not a medical diagnosis";
+
+      const triage = res.triage || {};
+      const level = triage.level || "low";
+      const statusMap = {
+        urgent: ["Urgent Care", "red"],
+        elevated: ["Elevated", "orange"],
+        moderate: ["Monitor", "orange"],
+        retake: ["Retake", "red"],
+        low: ["Low signal", "green"]
+      };
+      const [statusLabel, statusTone] = statusMap[level] || ["Monitor", "neutral"];
+      document.getElementById("resStatusPill").className = `pill ${statusTone}`;
+      document.getElementById("resStatusLabel").textContent = statusLabel;
+
+      const q = res.quality || {};
+      const qPill = document.getElementById("resQualityPill");
+      if (!q.passed) {
+        qPill.className = "pill red";
+        document.getElementById("resQualityLabel").textContent = "Retake";
+      } else if ((q.issues || []).length > 0) {
+        qPill.className = "pill orange";
+        document.getElementById("resQualityLabel").textContent = "Check audio";
+      } else {
+        qPill.className = "pill green";
+        document.getElementById("resQualityLabel").textContent = "Quality OK";
+      }
+
+      document.getElementById("resHeadline").textContent = triage.headline || "Screening complete";
+      document.getElementById("resAction").textContent = triage.action || "";
+
+      const obsList = document.getElementById("resObservations");
+      obsList.innerHTML = (triage.observations || []).map(o => `<li>${escapeHtml(o)}</li>`).join("");
+      obsList.classList.toggle("hidden", !(triage.observations || []).length);
+
+      const rfBox = document.getElementById("resRedFlagsBox");
+      const rfs = triage.red_flags || [];
+      if (rfs.length > 0) {
+        rfBox.innerHTML = `<strong>Red-flag symptoms reported: ${escapeHtml(rfs.join(", "))}</strong>Seek prompt clinical evaluation immediately.`;
+        rfBox.classList.remove("hidden");
+      } else {
+        rfBox.classList.add("hidden");
+      }
+
+      // Reset AI Summary box
+      document.getElementById("aiPlaceholder").classList.remove("hidden");
+      document.getElementById("aiLoading").classList.add("hidden");
+      document.getElementById("aiContentWrap").classList.add("hidden");
+      document.getElementById("ttsAudio").classList.add("hidden");
+      const aiAvailable = state.health && state.health.ai_explain_available;
+      document.getElementById("aiPromptHint").textContent = aiAvailable
+        ? "Generate a plain-language summary of these findings."
+        : "Set GEMINI_API_KEY on the server to enable AI explanations.";
+      document.getElementById("aiExplainBtn").disabled = !aiAvailable;
+
+      renderScoreRows();
+      renderDetailsTab();
+    }
+
+    function renderScoreRows() {
+      const res = state.currentResult;
+      const entries = Object.entries(res.stage2 || {}).sort((a, b) => b[1].score - a[1].score);
+      const flagged = entries.filter(([, item]) => item.score >= 0.35);
+      const btn = document.getElementById("toggleAllScoresBtn");
+
+      if (entries.length === 0) {
+        btn.classList.add("hidden");
+        document.getElementById("scoresPanel").innerHTML = `<div class="row"><span class="row-sub">No condition scores computed (audio failed quality check).</span></div>`;
+        return;
+      }
+
+      btn.classList.remove("hidden");
+      btn.textContent = state.showAllScores ? "Show flagged only" : `All ${entries.length} scores`;
+      const visible = state.showAllScores ? entries : (flagged.length > 0 ? flagged : []);
+
+      if (visible.length === 0) {
+        document.getElementById("scoresPanel").innerHTML = `
+          <div class="row">
+            <div class="row-main">
+              <span class="row-title">All scores below 35 out of 100</span>
+              <span class="row-sub">Tap "All ${entries.length} scores" to inspect every screened condition.</span>
             </div>
-            <div class="bar-track" style="margin-top:8px;"><div class="bar-fill" style="width:${pct}%; background:${col};"></div></div>
-            <div class="disease-summary">${info.summary || ""}</div>
-            ${cues ? `<ul class="cues">${cues}</ul>` : ""}
-            ${info.when_to_see_doctor ? `<div class="doctor-tip">${info.when_to_see_doctor}</div>` : ""}
-            <div class="ev-line">Val AUC: ${ev.val_auc ?? "—"} | Baseline AUC: ${ev.baseline_auc ?? "—"} | External: ${ev.external_auc ?? "None yet"}</div>
+          </div>`;
+        return;
+      }
+
+      document.getElementById("scoresPanel").innerHTML = visible.map(([key, item], idx) => {
+        const pct = Math.round(item.score * 100);
+        const color = scoreColorVar(item.score);
+        const name = (item.info && item.info.name) || key;
+        const cluster = (item.info && item.info.cluster) || item.category || "";
+        const summary = (item.info && item.info.summary) || "";
+        const doctor = (item.info && item.info.when_to_see_doctor) || "";
+        return `
+          ${idx > 0 ? '<div class="row-divider"></div>' : ""}
+          <div class="score-row" onclick="this.classList.toggle('open')">
+            <div class="score-row-top">
+              <div class="row-main">
+                <span class="row-title">${escapeHtml(name)}</span>
+                <span class="row-sub">${escapeHtml(cluster)}</span>
+              </div>
+              <span class="kv-val tabular" style="color:${color}; font-size:16px;">${pct}<span style="font-size:12px; color:var(--text-secondary); font-weight:500;"> / 100</span></span>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" style="width:${Math.max(3, pct)}%; background:${color};"></div>
+            </div>
+            <div class="score-detail">
+              ${summary ? `<div style="margin-bottom:6px; color:var(--text);">${escapeHtml(summary)}</div>` : ""}
+              ${doctor ? `<div><strong>When to see a doctor:</strong> ${escapeHtml(doctor)}</div>` : ""}
+            </div>
           </div>
         `;
       }).join("");
     }
 
-    dropzone.addEventListener("click", () => fileInput.click());
-    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("drag"); });
-    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
-    dropzone.addEventListener("drop", async e => {
-      e.preventDefault();
-      dropzone.classList.remove("drag");
-      const file = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (file) {
-        try { await analyzeBlob(file); }
-        catch (err) { statusEl.className = "status error"; statusEl.textContent = err.message; }
-      }
-    });
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files && fileInput.files[0];
-      if (file) {
-        try { await analyzeBlob(file); }
-        catch (err) { statusEl.className = "status error"; statusEl.textContent = err.message; }
-      }
-      fileInput.value = "";
-    });
+    function toggleAllScores() {
+      state.showAllScores = !state.showAllScores;
+      renderScoreRows();
+    }
 
-    recBtn.addEventListener("click", async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
+    function renderDetailsTab() {
+      const res = state.currentResult;
+      const q = res.quality || {};
+      const qRows = [
+        ["Status", q.passed ? "Passed" : "Needs Retake"],
+        ["Duration", q.duration_sec != null ? `${q.duration_sec.toFixed(1)} s` : "—"],
+        ["Signal-to-Noise", q.snr_db != null ? `${q.snr_db.toFixed(1)} dB` : "—"],
+        ["Loudness", q.loudness_db != null ? `${q.loudness_db.toFixed(1)} dBFS` : "—"],
+        ["Noise Floor", q.noise_floor_db != null ? `${q.noise_floor_db.toFixed(1)} dBFS` : "—"],
+        ["Peak Level", q.peak != null ? `${Math.round(q.peak * 100)}%` : "—"]
+      ];
+      if ((q.advice || []).length > 0) {
+        qRows.push(["Advice", q.advice.join(" ")]);
+      }
+      document.getElementById("detailQualityPanel").innerHTML = renderKvRows(qRows);
+
+      const bioSec = document.getElementById("detailBiomarkersSection");
+      const b = res.biomarkers;
+      if (res.mode === "cardiac" || !b) {
+        bioSec.classList.add("hidden");
+      } else {
+        bioSec.classList.remove("hidden");
+        document.getElementById("detailBiomarkersPanel").innerHTML = renderKvRows([
+          ["Pitch Median", b.pitch_median_hz ? `${b.pitch_median_hz} Hz` : "Unvoiced"],
+          ["Pitch Range", `${b.pitch_range_hz ?? 0} Hz`],
+          ["Jitter", `${b.jitter_pct ?? 0}%`],
+          ["Shimmer", `${b.shimmer_pct ?? 0}%`],
+          ["Harmonics-to-Noise", `${b.hnr_db ?? 0} dB`],
+          ["Speech Rate", `${b.speech_rate_sps ?? 0} syl/s`],
+          ["Breath Pauses", `${b.pause_count ?? 0}`],
+          ["Voiced Ratio", `${Math.round((b.voiced_ratio ?? 0) * 100)}%`]
+        ]);
+      }
+
+      renderBaselineRows(res);
+      renderAucTable(res);
+    }
+
+    function renderBaselineRows(res) {
+      const panel = document.getElementById("detailBaselinePanel");
+      const entries = computeBaseline(res);
+      if (entries.length === 0) {
+        panel.innerHTML = `<div class="row"><span class="row-sub">Complete at least 3 saved ${res.mode} screenings within 30 days to establish a personal baseline.</span></div>`;
         return;
       }
+      panel.innerHTML = entries.map((e, i) => `
+        ${i > 0 ? '<div class="row-divider"></div>' : ""}
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">${escapeHtml(e.label)}</span>
+            <span class="row-sub">${e.ready ? `30-day avg ${e.baselineAvg.toFixed(1)} ${e.unit}` : `Collecting (${e.sampleCount} of 3)`}</span>
+          </div>
+          <span class="kv-val tabular" style="color:${e.persistentShift ? "var(--orange)" : "var(--text)"};">
+            ${e.ready ? `${e.pctChange >= 0 ? "+" : ""}${e.pctChange.toFixed(1)}%${e.persistentShift ? " · Shift" : ""}` : "Building"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function renderAucTable(res) {
+      const entries = Object.entries(res.stage2 || {});
+      const wrap = document.getElementById("aucTableWrap");
+      wrap.innerHTML = entries.map(([key, item]) => {
+        const ev = item.evidence || {};
+        const auc = ev.test_auc ?? ev.val_auc;
+        const name = (item.info && item.info.name) || key;
+        return `<div style="display:flex; justify-content:space-between; padding:4px 0;">
+          <span>${escapeHtml(name)}</span>
+          <span class="tabular" style="font-weight:600; color:var(--text);">${auc != null ? `${Math.round(auc * 100)}% AUC` : "—"}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleAucTable() {
+      state.showAucTable = !state.showAucTable;
+      document.getElementById("aucTableWrap").classList.toggle("hidden", !state.showAucTable);
+      document.getElementById("toggleAucBtn").textContent = state.showAucTable ? "Hide model test results" : "Show model test results";
+    }
+
+    async function fetchAiExplanation() {
+      if (!state.currentResult) return;
+      document.getElementById("aiPlaceholder").classList.add("hidden");
+      document.getElementById("aiLoading").classList.remove("hidden");
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        recChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
-        mediaRecorder.onstop = async () => {
-          clearTimeout(recTimer);
-          stream.getTracks().forEach(t => t.stop());
-          recBtn.classList.remove("rec");
-          recBtn.textContent = "Record Mic (up to 30s)";
-          const blob = new File(recChunks, "mic_recording.webm", { type: mediaRecorder.mimeType || "audio/webm" });
-          try { await analyzeBlob(blob); }
-          catch (err) { statusEl.className = "status error"; statusEl.textContent = err.message; }
-        };
-        mediaRecorder.start();
-        recBtn.classList.add("rec");
-        recBtn.textContent = "Stop Recording (Max 30s)";
-        recTimer = setTimeout(() => {
-          if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
-        }, 30000);
+        const res = await fetch("/api/explain", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ result: state.currentResult })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        document.getElementById("aiDescription").textContent = data.description || "";
+        document.getElementById("resAiBadge").textContent = data.model || "Gemini";
+        document.getElementById("aiContentWrap").classList.remove("hidden");
+        document.getElementById("aiSpeakBtn").classList.toggle("hidden", !(state.health && state.health.tts_available));
       } catch (err) {
-        statusEl.className = "status error";
-        statusEl.textContent = "Microphone access unavailable: " + err.message;
-      }
-    });
-
-    saveBaseBtn.addEventListener("click", () => {
-      if (!lastResult) return;
-      const b = lastResult.biomarkers;
-      const cur = getBaseline() || { count: 0 };
-      const n = cur.count + 1;
-      const next = { count: n };
-      for (const k of ["duration_sec", "pitch_median_hz", "pitch_range_hz", "speech_rate_sps", "pause_count", "jitter_pct", "shimmer_pct", "hnr_db"]) {
-        next[k] = cur.count ? +(((cur[k] * cur.count) + b[k]) / n).toFixed(2) : b[k];
-      }
-      localStorage.setItem(BASELINE_KEY, JSON.stringify(next));
-      updateBaselineBadge();
-      renderResult(lastResult, false);
-    });
-
-    clearBaseBtn.addEventListener("click", () => {
-      localStorage.removeItem(BASELINE_KEY);
-      updateBaselineBadge();
-      if (lastResult) renderResult(lastResult, false);
-    });
-
-    explainBtn.addEventListener("click", async () => {
-      explainBtn.disabled = true;
-      speakBtn.disabled = true;
-      try {
-        await ensureExplanation();
-      } catch (err) {
-        aiStatusEl.className = "ai-status error";
-        aiStatusEl.textContent = err.message;
+        document.getElementById("aiPlaceholder").classList.remove("hidden");
+        document.getElementById("aiPromptHint").textContent = `Could not generate AI summary: ${err.message}`;
       } finally {
-        explainBtn.disabled = false;
-        speakBtn.disabled = false;
+        document.getElementById("aiLoading").classList.add("hidden");
       }
-    });
+    }
 
-    speakBtn.addEventListener("click", async () => {
-      if (ttsAudioUrl) {
-        ttsPlayer.style.display = "block";
-        ttsPlayer.play().catch(() => {});
-        return;
-      }
-      explainBtn.disabled = true;
-      speakBtn.disabled = true;
+    async function speakAiExplanation() {
+      const text = document.getElementById("aiDescription").textContent;
+      if (!text) return;
+      const btn = document.getElementById("aiSpeakBtn");
+      btn.disabled = true;
+      btn.textContent = "Generating voice…";
       try {
-        const text = await ensureExplanation();
-        aiStatusEl.className = "ai-status";
-        aiStatusEl.textContent = "Synthesizing spoken audio with Gemini...";
         const res = await fetch("/api/speak", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
+          body: JSON.stringify({ text })
         });
         if (!res.ok) {
-          let errMsg = "Gemini speech synthesis failed.";
-          try { errMsg = (await res.json()).error || errMsg; } catch {}
-          throw new Error(errMsg);
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || `HTTP ${res.status}`);
         }
-        const audioBlob = await res.blob();
-        ttsAudioUrl = URL.createObjectURL(audioBlob);
-        ttsPlayer.src = ttsAudioUrl;
-        ttsPlayer.style.display = "block";
-        aiStatusEl.textContent = "Voice summary ready.";
-        ttsPlayer.play().catch(() => {});
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = document.getElementById("ttsAudio");
+        audio.src = url;
+        audio.classList.remove("hidden");
+        audio.play().catch(() => {});
       } catch (err) {
-        aiStatusEl.className = "ai-status error";
-        aiStatusEl.textContent = err.message;
+        showModal({ title: "Voice summary unavailable", text: err.message, single: true });
       } finally {
-        explainBtn.disabled = false;
-        speakBtn.disabled = false;
+        btn.disabled = false;
+        btn.textContent = "Listen";
       }
-    });
+    }
 
-    (async function init() {
-      updateBaselineBadge();
+    /* ==================== 30-DAY BASELINE (matches Baseline.kt) ==================== */
+    function loadHistory() {
       try {
-        const res = await fetch("/api/health");
-        const info = await res.json();
-        document.getElementById("model-status").textContent =
-          `Ready (${info.device.toUpperCase()} • ${info.diseases.length} disease heads)`;
-        if (info.samples && info.samples.length) {
-          samplesRow.classList.remove("hidden");
-          for (const s of info.samples) {
-            const btn = document.createElement("button");
-            btn.textContent = s.label;
-            btn.onclick = () => analyzeSample(s.key).catch(err => {
-              statusEl.className = "status error";
-              statusEl.textContent = err.message;
-            });
-            samplesRow.appendChild(btn);
-          }
-        }
-      } catch {
-        document.getElementById("model-status").textContent = "Server offline";
+        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
       }
-    })();
+    }
+
+    function saveHistory(arr) {
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(arr.slice(0, 200)));
+      state.history = arr;
+    }
+
+    function saveToHistory(result) {
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        timestampMs: Date.now(),
+        mode: result.mode || "voice",
+        result
+      };
+      const next = [entry, ...state.history];
+      saveHistory(next);
+    }
+
+    function extractMetrics(entry) {
+      const res = entry.result || {};
+      const out = {};
+      const b = res.biomarkers;
+      if (b && entry.mode === "voice") {
+        if (b.pitch_range_hz != null) out.pitch_range_hz = b.pitch_range_hz;
+        if (b.jitter_pct != null) out.jitter_pct = b.jitter_pct;
+        if (b.shimmer_pct != null) out.shimmer_pct = b.shimmer_pct;
+        if (b.hnr_db != null) out.hnr_db = b.hnr_db;
+        if (b.speech_rate_sps != null) out.speech_rate_sps = b.speech_rate_sps;
+        if (b.pause_count != null) out.pause_count = b.pause_count;
+      }
+      const st1 = (res.stage1 && res.stage1.scores) || {};
+      Object.entries(st1).forEach(([k, v]) => {
+        out[`cluster:${k}`] = v;
+      });
+      return out;
+    }
+
+    function computeBaseline(currentResult) {
+      const mode = currentResult.mode || "voice";
+      const valid = state.history
+        .filter(h => !h.result.demo && h.mode === mode && h.result.quality && h.result.quality.passed)
+        .sort((a, b) => a.timestampMs - b.timestampMs);
+
+      const newest = valid.length ? valid[valid.length - 1].timestampMs : Date.now();
+      const cutoff = newest - 30 * 24 * 60 * 60 * 1000;
+      const inWindow = valid.filter(h => h.timestampMs >= cutoff);
+
+      const tracked = mode === "cardiac"
+        ? [["cluster:cardiac", "Heart sounds index", "score"]]
+        : [
+            ["pitch_range_hz", "Pitch range", "Hz"],
+            ["jitter_pct", "Jitter", "%"],
+            ["shimmer_pct", "Shimmer", "%"],
+            ["hnr_db", "Harmonics-to-noise", "dB"],
+            ["speech_rate_sps", "Speech rate", "syl/s"],
+            ["pause_count", "Breath pauses", "count"],
+            ["cluster:neuro", "Vocal stability index", "score"],
+            ["cluster:respiratory", "Respiratory index", "score"]
+          ];
+
+      const currentMetrics = extractMetrics({ mode, result: currentResult });
+      const results = [];
+      for (const [key, label, unit] of tracked) {
+        const vals = inWindow.map(h => extractMetrics(h)[key]).filter(v => typeof v === "number" && Number.isFinite(v));
+        const curVal = currentMetrics[key];
+        if (curVal == null && vals.length === 0) continue;
+        if (vals.length < 3) {
+          results.push({ label, unit, ready: false, sampleCount: vals.length, baselineAvg: 0, pctChange: 0, persistentShift: false });
+          continue;
+        }
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+        const sd = Math.sqrt(variance);
+        const latest = curVal != null ? curVal : vals[vals.length - 1];
+        const prev = vals.length >= 2 ? vals[vals.length - 2] : latest;
+        const pctChange = Math.abs(mean) > 1e-4 ? ((latest - mean) / Math.abs(mean)) * 100 : 0;
+        const threshold = Math.max(1.5 * sd, Math.abs(mean) * 0.15);
+        const d1 = latest - mean;
+        const d2 = prev - mean;
+        const persistentShift = Math.abs(d1) > threshold && Math.abs(d2) > threshold && (d1 * d2 > 0);
+        results.push({ label, unit, ready: true, sampleCount: vals.length, baselineAvg: mean, pctChange, persistentShift });
+      }
+      return results;
+    }
+
+    /* ==================== HISTORY & TREND SCRUBBER ==================== */
+    function setHistoryFilter(f) {
+      state.historyFilter = f;
+      document.getElementById("histFilterAll").classList.toggle("active", f === "all");
+      document.getElementById("histFilterVoice").classList.toggle("active", f === "voice");
+      document.getElementById("histFilterHeart").classList.toggle("active", f === "cardiac");
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const q = (document.getElementById("historySearch").value || "").trim().toLowerCase();
+      document.getElementById("clearHistoryTopBtn").classList.toggle("hidden", state.activeTab !== "history" || state.history.length === 0);
+
+      const filtered = state.history.filter(item => {
+        if (state.historyFilter !== "all" && item.mode !== state.historyFilter) return false;
+        if (!q) return true;
+        const t = item.result.triage || {};
+        const top = (t.top_condition || "").toLowerCase();
+        const head = (t.headline || "").toLowerCase();
+        const fn = (item.result.file || "").toLowerCase();
+        return top.includes(q) || head.includes(q) || fn.includes(q) || item.mode.includes(q);
+      });
+
+      renderTrends(filtered);
+
+      document.getElementById("historyCountLabel").textContent = filtered.length
+        ? `Recent results (${filtered.length})`
+        : "Recent results";
+
+      const listPanel = document.getElementById("historyListPanel");
+      if (filtered.length === 0) {
+        listPanel.innerHTML = `<div class="row"><span class="row-sub">${state.history.length ? "No matching screenings." : "No saved screenings yet. Live recordings and uploaded files are saved locally in your browser."}</span></div>`;
+        return;
+      }
+
+      listPanel.innerHTML = filtered.map((entry, idx) => {
+        const res = entry.result;
+        const t = res.triage || {};
+        const topPct = Math.round((t.top_score || 0) * 100);
+        const level = t.level || "low";
+        const tone = level === "urgent" || level === "retake" ? "red" : (level === "elevated" || level === "moderate" ? "orange" : "green");
+        const modeLabel = entry.mode === "cardiac" ? "Heart" : "Voice";
+        const dt = new Date(entry.timestampMs).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+        return `
+          ${idx > 0 ? '<div class="row-divider"></div>' : ""}
+          <div class="row clickable" onclick="openHistoryItem('${entry.id}')">
+            <div class="row-main">
+              <span class="row-title">${escapeHtml(t.top_condition || t.headline || "Screening")}</span>
+              <span class="row-sub">${escapeHtml(dt)} · ${modeLabel} · ${topPct}/100</span>
+            </div>
+            <span class="pill ${tone}">${escapeHtml(level.toUpperCase())}</span>
+            <button class="btn-danger-ghost" type="button" onclick="event.stopPropagation(); confirmDeleteHistory('${entry.id}')">Delete</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrends(filtered) {
+      const wrap = document.getElementById("historyTrendsWrap");
+      const modes = state.historyFilter === "all" ? ["voice", "cardiac"] : [state.historyFilter];
+      const panels = [];
+
+      modes.forEach(mode => {
+        const pts = filtered
+          .filter(h => h.mode === mode)
+          .slice()
+          .sort((a, b) => a.timestampMs - b.timestampMs)
+          .map(h => ({
+            ts: h.timestampMs,
+            score: Math.max(0, Math.min(1, (h.result.triage && h.result.triage.top_score) || 0)),
+            label: (h.result.triage && h.result.triage.top_condition) || "Screening"
+          }));
+
+        if (pts.length >= 2) {
+          panels.push({ mode, pts });
+        }
+      });
+
+      if (panels.length === 0) {
+        wrap.innerHTML = "";
+        return;
+      }
+
+      wrap.innerHTML = panels.map(p => `
+        <div class="section-label"><span>${p.mode === "cardiac" ? "Heart trend" : "Voice trend"}</span></div>
+        <div class="panel panel-padded" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span id="trendLabel-${p.mode}" style="font-size:13.5px; font-weight:600;">${escapeHtml(p.pts[p.pts.length - 1].label)}</span>
+            <span id="trendVal-${p.mode}" class="tabular" style="font-size:14px; font-weight:700; color:${scoreColorVar(p.pts[p.pts.length - 1].score)};">${Math.round(p.pts[p.pts.length - 1].score * 100)} / 100</span>
+          </div>
+          <canvas id="trendCanvas-${p.mode}" class="trend-canvas" width="600" height="148"></canvas>
+          <input id="trendSlider-${p.mode}" class="range-slider" type="range" min="0" max="${p.pts.length - 1}" value="${p.pts.length - 1}" />
+        </div>
+      `).join("");
+
+      panels.forEach(p => {
+        const slider = document.getElementById(`trendSlider-${p.mode}`);
+        const draw = () => {
+          const selIdx = Number(slider.value);
+          const pt = p.pts[selIdx];
+          const dt = new Date(pt.ts).toLocaleDateString([], { month: "short", day: "numeric" });
+          document.getElementById(`trendLabel-${p.mode}`).textContent = `${dt} · ${pt.label}`;
+          const valEl = document.getElementById(`trendVal-${p.mode}`);
+          valEl.textContent = `${Math.round(pt.score * 100)} / 100`;
+          valEl.style.color = scoreColorVar(pt.score);
+          drawTrendCanvas(`trendCanvas-${p.mode}`, p.pts, selIdx);
+        };
+        slider.addEventListener("input", draw);
+        draw();
+      });
+    }
+
+    function drawTrendCanvas(canvasId, pts, selIdx) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0) {
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+      }
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cs = getComputedStyle(document.documentElement);
+      const primary = cs.getPropertyValue("--primary").trim();
+      const outline = cs.getPropertyValue("--outline").trim();
+      const orange = cs.getPropertyValue("--orange").trim();
+
+      const pad = 16 * dpr;
+      const uw = w - pad * 2;
+      const uh = h - pad * 2;
+
+      // Dashed 0.35 threshold line
+      const threshY = pad + (1 - 0.35) * uh;
+      ctx.save();
+      ctx.strokeStyle = orange;
+      ctx.lineWidth = 1.2 * dpr;
+      ctx.setLineDash([5 * dpr, 5 * dpr]);
+      ctx.beginPath();
+      ctx.moveTo(pad, threshY);
+      ctx.lineTo(w - pad, threshY);
+      ctx.stroke();
+      ctx.restore();
+
+      const coords = pts.map((pt, i) => ({
+        x: pad + (pts.length === 1 ? uw / 2 : (i / (pts.length - 1)) * uw),
+        y: pad + (1 - pt.score) * uh,
+        score: pt.score
+      }));
+
+      // Area gradient
+      ctx.beginPath();
+      coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 2.5 * dpr;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Points
+      coords.forEach((c, i) => {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, (i === selIdx ? 5.5 : 3.5) * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = i === selIdx ? scoreColorVarResolved(c.score) : outline;
+        ctx.fill();
+        if (i === selIdx) {
+          ctx.lineWidth = 2 * dpr;
+          ctx.strokeStyle = primary;
+          ctx.stroke();
+        }
+      });
+    }
+
+    function openHistoryItem(id) {
+      const entry = state.history.find(h => h.id === id);
+      if (entry && entry.result) openResultView(entry.result);
+    }
+
+    function confirmDeleteHistory(id) {
+      showModal({
+        title: "Delete screening?",
+        text: "This removes the selected entry from your local history and 30-day baseline.",
+        confirmText: "Delete",
+        destructive: true,
+        onConfirm: () => {
+          saveHistory(state.history.filter(h => h.id !== id));
+          renderHistory();
+        }
+      });
+    }
+
+    function confirmClearHistory() {
+      showModal({
+        title: "Clear all history?",
+        text: "All saved voice and heart screenings in this browser will be deleted.",
+        confirmText: "Clear All",
+        destructive: true,
+        onConfirm: () => {
+          saveHistory([]);
+          renderHistory();
+        }
+      });
+    }
+
+    /* ==================== SETTINGS ==================== */
+    function renderSettingsServer() {
+      const panel = document.getElementById("settingsServerPanel");
+      const h = state.health;
+      if (!h) {
+        panel.innerHTML = `<div class="row"><span class="row-sub">Unable to reach server. Make sure app.py is running.</span></div>`;
+        return;
+      }
+      panel.innerHTML = renderKvRows([
+        ["Status", "Online"],
+        ["Compute Device", String(h.device || "cpu").toUpperCase()],
+        ["Audio Encoder", h.encoder || "WavLM"],
+        ["Probability Calibration", h.calibrated ? "Platt Calibrated" : "Uncalibrated"],
+        ["AI Summary (Gemini)", h.ai_explain_available ? "Enabled" : "Not configured"],
+        ["Voice Output (TTS)", h.tts_available ? "Enabled" : "Not configured"]
+      ]);
+    }
+
+    /* ==================== MODAL ==================== */
+    function showModal({ title, text, confirmText = "OK", destructive = false, single = false, onConfirm = null }) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalText").textContent = text;
+      const actions = document.getElementById("modalActions");
+      actions.classList.toggle("single", single);
+      document.getElementById("modalCancel").classList.toggle("hidden", single);
+      const confirmBtn = document.getElementById("modalConfirm");
+      confirmBtn.textContent = confirmText;
+      confirmBtn.className = `modal-btn ${destructive ? "destructive" : ""}`;
+      confirmBtn.onclick = () => {
+        closeModal();
+        if (onConfirm) onConfirm();
+      };
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    /* ==================== AUDIO & FORMAT UTILS ==================== */
+    function mixToMono(audioBuffer) {
+      const len = audioBuffer.length;
+      const out = new Float32Array(len);
+      const ch = audioBuffer.numberOfChannels;
+      for (let c = 0; c < ch; c++) {
+        const data = audioBuffer.getChannelData(c);
+        for (let i = 0; i < len; i++) out[i] += data[i] / ch;
+      }
+      return out;
+    }
+
+    function mergeFloat32(chunks) {
+      const total = chunks.reduce((s, c) => s + c.length, 0);
+      const out = new Float32Array(total);
+      let off = 0;
+      for (const c of chunks) {
+        out.set(c, off);
+        off += c.length;
+      }
+      return out;
+    }
+
+    function encodeWav16k(samples, srcRate) {
+      const dstRate = 16000;
+      let resampled = samples;
+      if (srcRate !== dstRate) {
+        const ratio = srcRate / dstRate;
+        const newLen = Math.max(1, Math.floor(samples.length / ratio));
+        resampled = new Float32Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const pos = i * ratio;
+          const idx = Math.floor(pos);
+          const frac = pos - idx;
+          const a = samples[idx] || 0;
+          const b = samples[Math.min(samples.length - 1, idx + 1)] || a;
+          resampled[i] = a + (b - a) * frac;
+        }
+      }
+
+      const buf = new ArrayBuffer(44 + resampled.length * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + resampled.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, dstRate, true);
+      view.setUint32(28, dstRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, resampled.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < resampled.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, resampled[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    function renderKvRows(rows) {
+      return rows.map(([k, v], i) => `
+        ${i > 0 ? '<div class="row-divider"></div>' : ""}
+        <div class="row">
+          <span class="row-title" style="font-weight:500;">${escapeHtml(k)}</span>
+          <span class="kv-val tabular">${escapeHtml(String(v))}</span>
+        </div>
+      `).join("");
+    }
+
+    function scoreColorVar(score) {
+      if (score >= 0.65) return "var(--red)";
+      if (score >= 0.35) return "var(--orange)";
+      return "var(--green)";
+    }
+
+    function scoreColorVarResolved(score) {
+      const cs = getComputedStyle(document.documentElement);
+      if (score >= 0.65) return cs.getPropertyValue("--red").trim();
+      if (score >= 0.35) return cs.getPropertyValue("--orange").trim();
+      return cs.getPropertyValue("--green").trim();
+    }
+
+    function formatClock(sec, showTenths) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const tenths = Math.floor((sec * 10) % 10);
+      const base = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return showTenths ? `${base}.${tenths}` : base;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
   </script>
 </body>
 </html>
