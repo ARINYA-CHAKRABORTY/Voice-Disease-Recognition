@@ -27,7 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def load_head(path):
     ck = torch.load(path, map_location="cpu")
-    m = Head(ck["n_out"], ck["n_layers"])
+    stats = ck.get("arch", "v1") == "v2"
+    m = Head(ck["n_out"], ck["n_layers"], stats=stats)
     m.load_state_dict(ck["state"])
     return m.eval(), ck
 
@@ -43,6 +44,7 @@ def evidence(ck):
     ext = ck.get("external_auc")
     return {
         "val_auc": round(ck["val_auc"], 3),
+        "test_auc": None if ck.get("test_auc") is None else round(ck["test_auc"], 3),
         "baseline_auc": None if ck.get("baseline_auc") is None else round(ck["baseline_auc"], 3),
         "external_auc": None if ext is None else round(ext, 3),
         "tier": "externally tested" if ext is not None else "UNPROVEN (no external test)",

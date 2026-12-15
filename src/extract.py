@@ -30,7 +30,10 @@ SR = 16000
 
 
 def load_encoder(model_name, device):
-    fe = AutoFeatureExtractor.from_pretrained(model_name)  # downloads once, then cached
+    local = Path(model_name)
+    if not local.is_absolute() and (ROOT / local).is_dir():
+        model_name = str((ROOT / local).resolve())
+    fe = AutoFeatureExtractor.from_pretrained(model_name)
     enc = WavLMModel.from_pretrained(model_name).to(device).eval()
     return fe, enc
 
@@ -59,10 +62,12 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     out = ROOT / "feats" / args.name
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps({
-        "model": args.model, "layers": args.layers,
-        "pool": args.pool, "max_sec": args.max_sec,
-    }, indent=2))
+    config = {"model": args.model, "layers": args.layers,
+              "pool": args.pool, "max_sec": args.max_sec}
+    config_path = out / "config.json"
+    if config_path.exists() and json.loads(config_path.read_text()) != config:
+        raise SystemExit("Feature configuration changed. Choose a new --name.")
+    config_path.write_text(json.dumps(config, indent=2))
 
     meta = pd.read_csv(args.meta)
     fe, enc = load_encoder(args.model, device)
@@ -75,7 +80,10 @@ def main():
             skipped += 1
             continue
         try:
-            wav, _ = librosa.load(row.path, sr=SR, mono=True, duration=args.max_sec)
+            audio_path = Path(row.path)
+            if not audio_path.is_absolute():
+                audio_path = ROOT / audio_path
+            wav, _ = librosa.load(str(audio_path), sr=SR, mono=True, duration=args.max_sec)
             if len(wav) < SR // 10:
                 raise ValueError("audio shorter than 0.1 s")
             torch.save(encode(wav, fe, enc, device, args.layers, args.pool), dst)

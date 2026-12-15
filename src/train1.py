@@ -8,15 +8,11 @@ Also holds the shared model/loss/data code that train2.py and infer.py import.
 meta.csv columns:  path, patient_id, dataset, task_type, disease, category
     healthy controls:  disease = healthy, category = healthy
 
-Label logic
-  one output per category.  1 = has it, 0 = healthy control from a dataset that covers
-           that category, -1 = unknown (loss skips it).  A Parkinson's recording says nothing
-           about depression, so that column is -1, never 0.
-  (see train2.py for stage 2) one output.  Rows = that disease's category + healthy.  Positive = this disease,
-           negative = healthy AND the other diseases of the same category (harder, honest).
-
-Each run prints: mean-pooled logistic-regression baseline, the attention head, learned layer
-weights, and (with --holdout) the external-dataset AUC.  Keep the head only if it beats the baseline.
+Upgrades (Fix 1 & Fix 2):
+  - 3-way speaker-disjoint split (train / val / test) by patient_id
+  - Domain-balanced sampling across (dataset, category) so huge corpora don't drown small ones
+  - Focal BCE loss + capped pos_weight (default <= 8.0) to prevent 0.999999 logit saturation
+  - Attentive mean + std pooling (arch="v2", backward-compatible with v1 checkpoints)
 """
 import argparse
 import json
@@ -27,7 +23,7 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import roc_auc_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.preprocessing import StandardScaler
 from torch.nn.utils.rnn import pad_sequence
@@ -37,28 +33,43 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # --------------------------------------------------------------------------- model + loss
 class Head(nn.Module):
-    """Learned layer blend -> small projection -> attention pooling over frames -> n_out logits."""
+    """Learned layer blend -> projection -> attentive mean(+std) pooling -> n_out logits."""
 
-    def __init__(s, n_out=1, L=3, d=768, h=128):
+    def __init__(s, n_out=1, L=3, d=768, h=128, stats=False):
         super().__init__()
+        s.stats = bool(stats)
         s.lw = nn.Parameter(torch.zeros(L))  # which WavLM layer matters
         s.proj = nn.Sequential(nn.LayerNorm(d), nn.Dropout(0.3), nn.Linear(d, h), nn.GELU())
         s.att = nn.Linear(h, 1)  # which frames matter
-        s.out = nn.Linear(h, n_out)
+        s.out = nn.Linear(h * 2 if s.stats else h, n_out)
 
     def forward(s, X, mask):  # X (B,T,L,d)  mask (B,T) True = real frame
         X = (X * s.lw.softmax(0)[None, None, :, None]).sum(2)
         H = s.proj(X)
-        a = s.att(H).squeeze(-1).masked_fill(~mask, -1e9).softmax(1)
-        return s.out((a.unsqueeze(-1) * H).sum(1))  # (B, n_out)
+        a = s.att(H).squeeze(-1).masked_fill(~mask, -1e4).softmax(1)
+        mu = (a.unsqueeze(-1) * H).sum(1)
+        if s.stats:
+            diff = H - mu.unsqueeze(1)
+            var = (a.unsqueeze(-1) * (diff * diff)).sum(1)
+            std = torch.sqrt(var.clamp(min=1e-6))
+            feat = torch.cat([mu, std], dim=-1)
+        else:
+            feat = mu
+        return s.out(feat)  # (B, n_out)
 
 
-def masked_bce(logits, y, pos_w=None):
-    """BCE that ignores y == -1 (unknown)."""
+def masked_focal_bce(logits, y, pos_w=None, gamma=1.5):
+    """Focal BCE that ignores y == -1 (unknown) and caps extreme positive weighting."""
     m = (y != -1).float()
-    loss = nn.functional.binary_cross_entropy_with_logits(
-        logits, y.clamp(min=0), pos_weight=pos_w, reduction="none")
-    return (loss * m).sum() / m.sum().clamp(min=1)
+    target = y.clamp(min=0)
+    bce = nn.functional.binary_cross_entropy_with_logits(
+        logits, target, pos_weight=pos_w, reduction="none"
+    )
+    if gamma > 0:
+        p = torch.sigmoid(logits)
+        pt = target * p + (1.0 - target) * (1.0 - p)
+        bce = bce * ((1.0 - pt).clamp(min=1e-4) ** gamma)
+    return (bce * m).sum() / m.sum().clamp(min=1)
 
 
 # --------------------------------------------------------------------------- data
@@ -131,19 +142,27 @@ class DS(torch.utils.data.Dataset):
 
 
 class BucketBatchSampler:
-    """Group clips of similar frame length into batches to avoid padding waste while shuffling batch order."""
+    """Group clips of similar frame length into batches, optionally from domain-balanced indices."""
 
-    def __init__(s, lengths, bs, shuffle=True, seed=0):
+    def __init__(s, lengths, bs, shuffle=True, seed=0, weights=None, epoch_size=None):
         s.lengths = np.asarray(lengths)
         s.bs = bs
         s.shuffle = shuffle
         s.rng = np.random.default_rng(seed)
+        s.weights = None if weights is None else np.asarray(weights, dtype=np.float64)
+        if s.weights is not None:
+            s.weights = s.weights / s.weights.sum()
+        s.epoch_size = int(epoch_size) if epoch_size is not None else len(s.lengths)
 
     def __len__(s):
-        return (len(s.lengths) + s.bs - 1) // s.bs
+        return (s.epoch_size + s.bs - 1) // s.bs
 
     def __iter__(s):
-        if s.shuffle:
+        if s.weights is not None and s.shuffle:
+            chosen = s.rng.choice(len(s.lengths), size=s.epoch_size, replace=True, p=s.weights)
+            noisy = s.lengths[chosen] + s.rng.uniform(0, 50, size=len(chosen))
+            order = chosen[np.argsort(noisy, kind="mergesort")]
+        elif s.shuffle:
             noisy = s.lengths + s.rng.uniform(0, 50, size=len(s.lengths))
             order = np.argsort(noisy, kind="mergesort")
         else:
@@ -163,7 +182,27 @@ def collate(b):
     return X, mask, torch.stack(ys)
 
 
-def build_stage1(meta, task="stage1"):
+def split_train_val_test(pool_idx: np.ndarray, groups: np.ndarray, seed: int = 0):
+    """3-way speaker-disjoint split: ~70% train, ~15% val (calibration/early-stop), ~15% test."""
+    sp1 = GroupShuffleSplit(1, test_size=0.30, random_state=seed)
+    tr_rel, hold_rel = next(sp1.split(pool_idx, groups=groups[pool_idx]))
+    tr_i = pool_idx[tr_rel]
+    hold_i = pool_idx[hold_rel]
+    sp2 = GroupShuffleSplit(1, test_size=0.50, random_state=seed + 1)
+    va_rel, te_rel = next(sp2.split(hold_i, groups=groups[hold_i]))
+    return tr_i, hold_i[va_rel], hold_i[te_rel]
+
+
+def domain_sample_weights(df: pd.DataFrame, max_ratio: float = 10.0) -> np.ndarray:
+    """Inverse sqrt frequency over (dataset, category, disease) so huge corpora don't overwhelm small ones."""
+    keys = df.dataset.astype(str) + "|" + df.category.astype(str) + "|" + df.disease.astype(str)
+    counts = keys.map(keys.value_counts()).astype(np.float64).values
+    w = 1.0 / np.sqrt(np.maximum(counts, 1.0))
+    min_w = np.min(w)
+    return np.clip(w / max(min_w, 1e-12), 1.0, max_ratio)
+
+
+def build_stage1(meta, task="stage1", seed=0):
     """Returns (meta_subset, Y[N, n_out], column_names, extra_info)."""
     cats = sorted(set(meta.category) - {"healthy"})
     # a dataset can only give honest negatives for categories it actually contains
@@ -185,6 +224,14 @@ def col_aucs(Y, P):
     for j in range(Y.shape[1]):
         k = Y[:, j] != -1
         out.append(roc_auc_score(Y[k, j], P[k, j]) if k.sum() and len(set(Y[k, j])) == 2 else float("nan"))
+    return out
+
+
+def col_auprcs(Y, P):
+    out = []
+    for j in range(Y.shape[1]):
+        k = Y[:, j] != -1
+        out.append(average_precision_score(Y[k, j], P[k, j]) if k.sum() and len(set(Y[k, j])) == 2 else float("nan"))
     return out
 
 
@@ -224,36 +271,49 @@ def baseline_aucs(tr, va, Ytr, Yva, feats_dir, pooled_mmap=None):
 
 
 # --------------------------------------------------------------------------- main
-def run(task, builder, ap):
+def add_common_args(ap: argparse.ArgumentParser):
     ap.add_argument("--meta", default=str(ROOT / "data" / "meta.csv"))
     ap.add_argument("--feats", default="wavlm_base_plus", help="folder name under feats/")
-    ap.add_argument("--epochs", type=int, default=20)
-    ap.add_argument("--bs", type=int, default=16)
-    ap.add_argument("--lr", type=float, default=1e-3)
+    ap.add_argument("--epochs", type=int, default=25)
+    ap.add_argument("--bs", type=int, default=24)
+    ap.add_argument("--lr", type=float, default=8e-4)
+    ap.add_argument("--max-pos-weight", type=float, default=8.0, help="cap pos_weight to prevent logit saturation")
+    ap.add_argument("--focal-gamma", type=float, default=1.5)
     ap.add_argument("--holdout", default=None, help="dataset name kept out entirely as external test")
     ap.add_argument("--no-baseline", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--checkpoint-dir", default=str(ROOT / "checkpoints" / "candidate"))
+    ap.add_argument("--results-dir", default=str(ROOT / "results" / "candidate"))
+
+
+def run(task, builder, ap):
+    add_common_args(ap)
     args = ap.parse_args()
     args.task = task or args.disease
     _train(args, builder)
 
 
-def _train(args, builder):
-
-    torch.manual_seed(args.seed)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
+def load_meta_and_feats(args):
     feats_dir = ROOT / "feats" / args.feats
     cfg = json.loads((feats_dir / "config.json").read_text()) if (feats_dir / "config.json").exists() else {}
-
     meta = pd.read_csv(args.meta)
     meta["fid"] = meta.index  # original row id -> feats/<fid>.pt, survives any filtering
     have = meta.fid.map(lambda f: (feats_dir / f"{f}.pt").exists())
     if not have.all():
         print(f"[warn] dropping {(~have).sum()} rows with no extracted features")
+    if not have.all():
+        raise ValueError("Feature extraction is incomplete. Complete all rows before training.")
     meta = meta[have].reset_index(drop=True)
-    meta["group"] = meta.dataset.astype(str) + "_" + meta.patient_id.astype(str)  # split by PATIENT
+    meta["group"] = meta.dataset.astype(str) + "_" + meta.patient_id.astype(str)
+    return meta, feats_dir, cfg
 
-    meta, Y, cols, extra = builder(meta, args.task)
+
+def _train(args, builder):
+    torch.manual_seed(args.seed)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    meta, feats_dir, cfg = load_meta_and_feats(args)
+
+    meta, Y, cols, extra = builder(meta, args.task, seed=args.seed)
     n_out = len(cols)
 
     ext = meta.dataset == args.holdout if args.holdout else pd.Series(False, index=meta.index)
@@ -262,81 +322,109 @@ def _train(args, builder):
     if args.holdout and not len(ext_idx):
         raise SystemExit(f"--holdout '{args.holdout}' matched no rows for this task")
 
-    sp = GroupShuffleSplit(1, test_size=0.2, random_state=args.seed)
-    a, b = next(sp.split(pool_idx, groups=meta.group.values[pool_idx]))
-    tr_i, va_i = pool_idx[a], pool_idx[b]
-    print(f"task={args.task}  outputs={cols}  train={len(tr_i)} val={len(va_i)} external={len(ext_idx)}  device={dev}")
+    tr_i, va_i, te_i = split_train_val_test(pool_idx, meta.group.values, seed=args.seed)
+    print(f"task={args.task}  outputs={cols}  train={len(tr_i)} val={len(va_i)} test={len(te_i)} external={len(ext_idx)}  device={dev}")
 
     L = len(cfg.get("layers", [6, 9, 12]))
     packed_idx, pooled_mmap = ensure_fast_cache(feats_dir, meta.fid.values, L=L)
+    tr_weights = domain_sample_weights(meta.iloc[tr_i]) if extra.get("use_domain_sampler", True) else None
 
-    def loader(idx, shuffle=False):
+    def loader(idx, shuffle=False, weights=None, epoch_size=None):
         lengths = packed_idx[meta.fid.values[idx], 2]
-        sampler = BucketBatchSampler(lengths, args.bs, shuffle=shuffle, seed=args.seed)
+        sampler = BucketBatchSampler(lengths, args.bs, shuffle=shuffle, seed=args.seed, weights=weights, epoch_size=epoch_size)
         return torch.utils.data.DataLoader(
-            DS(meta.iloc[idx], Y[idx], feats_dir, packed_idx), batch_sampler=sampler, collate_fn=collate)
+            DS(meta.iloc[idx], Y[idx], feats_dir, packed_idx), batch_sampler=sampler, collate_fn=collate
+        )
 
-    dl_tr, dl_va = loader(tr_i, True), loader(va_i)
+    epoch_size = min(len(tr_i), int(extra["epoch_size"])) if "epoch_size" in extra else len(tr_i)
+    dl_tr = loader(tr_i, shuffle=True, weights=tr_weights, epoch_size=epoch_size)
+    dl_va = loader(va_i)
+    dl_te = loader(te_i)
 
     base = None
     if not args.no_baseline:
-        base = baseline_aucs(meta.iloc[tr_i], meta.iloc[va_i], Y[tr_i], Y[va_i], feats_dir, pooled_mmap)
-        print(f"BASELINE mean-pool logistic regression  val AUC {mean_auc(base):.3f}  {np.round(base, 3).tolist()}")
+        base = baseline_aucs(meta.iloc[tr_i], meta.iloc[te_i], Y[tr_i], Y[te_i], feats_dir, pooled_mmap)
+        print(f"BASELINE mean-pool logistic regression  test AUC {mean_auc(base):.3f}  {np.round(base, 3).tolist()}")
 
-    model = Head(n_out, L).to(dev)
-    opt = torch.optim.AdamW(model.parameters(), args.lr, weight_decay=1e-2)
+    model = Head(n_out, L, stats=True).to(dev)
+    opt = torch.optim.AdamW(model.parameters(), args.lr, weight_decay=2e-2)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(args.epochs, 1))
 
     Ytr = Y[tr_i]
-    pw = [((Ytr[:, j] == 0).sum() / max((Ytr[:, j] == 1).sum(), 1)) for j in range(n_out)]
+    pw = [min((Ytr[:, j] == 0).sum() / max((Ytr[:, j] == 1).sum(), 1), args.max_pos_weight) for j in range(n_out)]
     pos_w = torch.tensor(pw, dtype=torch.float32, device=dev)
+    print(f"capped pos_weight={np.round(pw, 2).tolist()}  focal_gamma={args.focal_gamma}")
 
-    best, best_state, best_per = -1.0, None, None
+    best_score, best_state, best_per = -1.0, None, None
+    patience, wait = 6, 0
     for ep in range(args.epochs):
         model.train()
         for X, m, y in dl_tr:
             X, m, y = X.to(dev, non_blocking=True).float(), m.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
             opt.zero_grad()
-            masked_bce(model(X, m), y, pos_w).backward()
+            loss = masked_focal_bce(model(X, m), y, pos_w, gamma=args.focal_gamma)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
             opt.step()
+        sched.step()
+
         yv, pv = predict(model, dl_va, dev)
         per = col_aucs(yv, pv)
+        per_pr = col_auprcs(yv, pv)
         auc = mean_auc(per)
-        print(f"epoch {ep:2d}  val AUC {auc:.3f}")
-        if not np.isnan(auc) and auc > best:
-            best, best_per = auc, per
+        auprc = mean_auc(per_pr)
+        sel = 0.5 * (auc + auprc) if not (np.isnan(auc) or np.isnan(auprc)) else auc
+        print(f"epoch {ep:2d}  val AUC {auc:.3f}  AUPRC {auprc:.3f}")
+        if not np.isnan(sel) and sel > best_score:
+            best_score, best_per = sel, per
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            wait = 0
+        else:
+            wait += 1
+            if wait >= patience and best_state is not None:
+                print(f"early stop at epoch {ep}")
+                break
 
     if best_state is None:
         raise SystemExit("Validation AUC was undefined every epoch (val set has one class?). Need more data/patients.")
     model.load_state_dict(best_state)
+
+    yt, pt = predict(model, dl_te, dev)
+    test_per = col_aucs(yt, pt)
+    test_pr = col_auprcs(yt, pt)
+    test_auc = mean_auc(test_per)
+    test_auprc = mean_auc(test_pr)
     print(f"\nlayer weights {model.lw.softmax(0).detach().cpu().numpy().round(3).tolist()}  (layers {cfg.get('layers')})")
-    print(f"BEST head val AUC {best:.3f}  vs baseline {mean_auc(base) if base else float('nan'):.3f}"
-          "   <- keep the head only if it beats the baseline")
-    print("(val AUC is optimistic: best epoch was picked on this same split.)")
+    print(f"UNBIASED TEST AUC {test_auc:.3f}  AUPRC {test_auprc:.3f}  vs baseline {mean_auc(base) if base else float('nan'):.3f}")
 
     ext_auc = None
     if len(ext_idx):
         ye, pe = predict(model, loader(ext_idx), dev)
         ext_per = col_aucs(ye, pe)
         ext_auc = mean_auc(ext_per)
-        print(f"EXTERNAL dataset '{args.holdout}' AUC {ext_auc:.3f}  {np.round(ext_per, 3).tolist()}   <- the honest number")
+        print(f"EXTERNAL dataset '{args.holdout}' AUC {ext_auc:.3f}  {np.round(ext_per, 3).tolist()}")
 
-    out = ROOT / "checkpoints" / ("stage1.pt" if args.task == "stage1" else f"stage2/{args.task}.pt")
+    out = Path(args.checkpoint_dir) / ("stage1.pt" if args.task == "stage1" else f"stage2/{args.task}.pt")
     out.parent.mkdir(parents=True, exist_ok=True)
+    save_extra = {k: v for k, v in extra.items() if k not in ("use_domain_sampler", "epoch_size")}
     torch.save({
-        "state": best_state, "n_out": n_out, "n_layers": L, "task": args.task, "columns": cols,
-        "feats": args.feats, "encoder": cfg, "val_auc": best, "baseline_auc": mean_auc(base) if base else None,
-        "external_auc": ext_auc, "holdout": args.holdout, **extra,
+        "state": best_state, "n_out": n_out, "n_layers": L, "arch": "v2",
+        "task": args.task, "columns": cols, "feats": args.feats, "encoder": cfg,
+        "val_auc": float(mean_auc(best_per)), "test_auc": test_auc, "test_auprc": test_auprc,
+        "baseline_auc": mean_auc(base) if base else None, "external_auc": ext_auc,
+        "holdout": args.holdout, "seed": args.seed, **save_extra,
     }, out)
 
-    res = ROOT / "results"
-    res.mkdir(exist_ok=True)
+    res = Path(args.results_dir)
+    res.mkdir(parents=True, exist_ok=True)
     (res / f"{args.task}.json").write_text(json.dumps({
-        "task": args.task, "columns": cols, "val_auc": best, "val_auc_per_col": best_per,
-        "baseline_auc": mean_auc(base) if base else None, "external_auc": ext_auc, "holdout": args.holdout,
-        "n_train": int(len(tr_i)), "n_val": int(len(va_i)), "n_external": int(len(ext_idx)),
+        "task": args.task, "columns": cols, "arch": "v2",
+        "val_auc": float(mean_auc(best_per)), "test_auc": test_auc, "test_auprc": test_auprc,
+        "baseline_auc": mean_auc(base) if base else None, "external_auc": ext_auc,
+        "holdout": args.holdout, "n_train": int(len(tr_i)), "n_val": int(len(va_i)),
+        "n_test": int(len(te_i)), "n_external": int(len(ext_idx)),
     }, indent=2))
-    print(f"saved {out.relative_to(ROOT)}")
+    print(f"saved {out.resolve()}")
 
 
 if __name__ == "__main__":
