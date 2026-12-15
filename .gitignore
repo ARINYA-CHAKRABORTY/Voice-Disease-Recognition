@@ -21,3 +21,8 @@ checkpoints/wavlm*/
 checkpoints/pytorch_model.bin
 checkpoints/candidate/
 results/candidate/
+# B2B local study data, cached representations, and trained weights
+b2b/data/
+b2b/features/
+b2b/checkpoints/
+b2b/manifests/

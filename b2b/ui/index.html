@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B2B Voice Dataset Collector</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0c1323; --panel:#141e33; --line:#2b3a59; --ink:#edf4ff; --soft:#aabbd8; --accent:#6ee7b7; --warn:#fbbf24; --bad:#fb7185; }
+    * { box-sizing:border-box; } body { margin:0; background:linear-gradient(135deg,#0a1020,#12203b); color:var(--ink); font:15px/1.45 system-ui,sans-serif; }
+    main { max-width:1120px; margin:auto; padding:32px 20px 60px; } h1 { margin:0 0 6px; font-size:30px; } h2 { font-size:19px; margin:0 0 14px; } p, .hint { color:var(--soft); } .grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr); gap:20px; } .card { background:rgba(20,30,51,.94); border:1px solid var(--line); border-radius:14px; padding:22px; box-shadow:0 14px 50px #0003; }
+    form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } label, .field-group { display:grid; gap:6px; color:var(--soft); font-size:13px; } .wide { grid-column:1/-1; } input, select, button { font:inherit; } input, select { background:#0c1528; color:var(--ink); border:1px solid #3a4b70; border-radius:8px; padding:10px; min-height:42px; } button { border:0; border-radius:8px; padding:11px 14px; background:var(--accent); color:#06271d; font-weight:750; cursor:pointer; } button:disabled { background:#556176; color:#d8e1ed; cursor:not-allowed; } .consent { display:flex; gap:9px; align-items:start; font-size:13px; } .consent input { min-height:auto; margin-top:4px; } #message { min-height:24px; margin-top:14px; font-weight:600; } .ok { color:var(--accent); } .error { color:var(--bad); }
+    .notice { border-left:3px solid var(--warn); padding:2px 0 2px 12px; font-size:13px; } .metric { display:flex; justify-content:space-between; gap:14px; padding:12px 0; border-bottom:1px solid var(--line); } .metric:last-child { border:0; } .metric strong { color:var(--ink); } .tag { background:#223252; border-radius:999px; padding:3px 8px; font-size:12px; white-space:nowrap; } .ready { color:var(--accent); } .not-ready { color:var(--warn); } .train-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); } .label-group { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:12px; background:#0d1629; } .label-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--line); } .mode-row { display:flex; gap:10px; align-items:center; margin-bottom:2px; } .mode-opt { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:var(--ink); cursor:pointer; background:#0c1528; border:1px solid #3a4b70; padding:4px 10px; border-radius:999px; } .mode-opt:has(input:checked) { border-color:var(--accent); color:var(--accent); } .mode-opt:has(input:disabled) { opacity:0.45; cursor:not-allowed; } .mode-opt input { min-height:auto; margin:0; accent-color:var(--accent); } .hidden { display:none; } .small { font-size:12px; color:var(--soft); } pre { max-height:260px; overflow:auto; white-space:pre-wrap; background:#091120; border:1px solid var(--line); padding:12px; border-radius:8px; color:#d4e5ff; font-size:12px; } @media(max-width:760px) { .grid { grid-template-columns:1fr; } form { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>B2B recording collector</h1>
+  <p>Collect consented, structured recordings for research models. This local tool does not send audio anywhere by itself.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Add a recording</h2>
+      <p class="notice">Use a study pseudonym only. Do not upload names, phone numbers, e-mail addresses, dates of birth, or medical-record numbers.</p>
+      <form id="upload-form">
+        <label class="wide">Audio recording <input id="audio" type="file" accept="audio/*,.wav,.mp3,.m4a,.mp4,.aac,.flac,.ogg,.webm" required></label>
+        <div class="field-group">
+          <span>Label group</span>
+          <div class="mode-row">
+            <label class="mode-opt"><input type="radio" name="label-mode" value="new" checked> New</label>
+            <label class="mode-opt"><input type="radio" name="label-mode" value="existing"> Existing</label>
+          </div>
+          <input id="label-new" maxlength="64" placeholder="e.g. airway, vocal_fold (or healthy)">
+          <select id="label-existing" class="hidden"></select>
+        </div>
+        <div class="field-group">
+          <span>Disease (under selected label)</span>
+          <div class="mode-row">
+            <label class="mode-opt"><input type="radio" name="disease-mode" value="new" checked> New</label>
+            <label class="mode-opt"><input type="radio" name="disease-mode" value="existing" id="disease-existing-radio"> Existing</label>
+          </div>
+          <input id="disease-new" maxlength="64" placeholder="e.g. asthma or healthy">
+          <select id="disease-existing" class="hidden"></select>
+        </div>
+        <label>Study participant code <input id="participant" required pattern="[A-Za-z0-9_-]{3,64}" placeholder="e.g. STUDY-0042"></label>
+        <label>Age in years <input id="age" type="number" min="18" max="120" required></label>
+        <label>Gender <select id="sex" required><option value="">Select…</option><option value="male">Male</option><option value="female">Female</option><option value="kinner">Kinner</option></select></label>
+        <label>Recording modality <select id="modality" required><option value="speech">Speech</option><option value="respiratory">Respiratory</option><option value="heart_sound">Heart sound / PCG</option></select></label>
+        <label>Standard task <select id="task" required></select></label>
+        <label>Device type <input id="device" required maxlength="80" placeholder="e.g. Android phone, lapel mic"></label>
+        <label>Language spoken <input id="language" required maxlength="80" placeholder="e.g. English"></label>
+        <label>Label source <select id="diagnosis" required><option value="clinician_confirmed">Clinician-confirmed condition</option><option value="self_reported">Self-reported condition</option><option value="healthy_control">Healthy control</option></select></label>
+        <label class="wide consent"><input id="consent" type="checkbox" required> <span>I confirm this participant explicitly consented to research use of this recording and metadata, and I am not entering direct personal identifiers.</span></label>
+        <div class="wide"><button id="upload" type="submit">Save recording</button></div>
+      </form>
+      <div id="message" role="status"></div>
+    </section>
+    <aside class="card">
+      <h2>Collection rules</h2>
+      <div class="metric"><span>Condition threshold</span><strong id="min-count">500 recordings</strong></div>
+      <div class="metric"><span>Label threshold</span><strong id="min-diseases">3 diseases per label</strong></div>
+      <div class="metric"><span>Comparison samples</span><strong>Required</strong></div>
+      <p class="small">Recordings are saved and organized by disease name. Training unlocks for a disease only after its label group has at least 3 distinct diseases and that disease has 500+ recordings.</p>
+      <p class="small">Use the same prompt and modality per cohort. Add healthy controls (label = <code>healthy</code>, disease = <code>healthy</code>) or comparable diseases within the label.</p>
+      <p class="small">This UI only maintains data. It invokes the existing src/extract.py and src/train2.py pipeline.</p>
+    </aside>
+  </div>
+  <section class="card" style="margin-top:20px">
+    <h2>Dataset and training status</h2>
+    <p id="totals" class="small">Loading…</p>
+    <div id="diseases"></div>
+    <div id="job"></div>
+  </section>
+</main>
+<script>
+  const taskOptions = { speech:[['read_passage','Read the standard passage'],['sustained_vowel','Sustain vowel /a/'],['counting','Count 1–30']], respiratory:[['cough','Standard cough recording'],['breathing','Standard breathing recording']], heart_sound:[['pcg_stethoscope','PCG / stethoscope recording']] };
+  const $ = id => document.getElementById(id);
+  let latestState = { labels: [], selectable_labels: [], diseases: [], minimum_recordings: 500, minimum_diseases_per_label: 3 };
+  let lastSelectableKey = '';
+
+  function modeVal(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : 'new';
+  }
+  function setMode(name, val) {
+    const el = document.querySelector(`input[name="${name}"][value="${val}"]`);
+    if (el) el.checked = true;
+  }
+  function getCatalogLabels() {
+    return (latestState.selectable_labels && latestState.selectable_labels.length)
+      ? latestState.selectable_labels
+      : (latestState.labels || []);
+  }
+  function selectedLabel() {
+    return modeVal('label-mode') === 'existing' ? ($('label-existing').value || '').trim() : $('label-new').value.trim();
+  }
+  function selectedDisease() {
+    return modeVal('disease-mode') === 'existing' ? ($('disease-existing').value || '').trim() : $('disease-new').value.trim();
+  }
+  function updateTasks() { $('task').innerHTML = taskOptions[$('modality').value].map(([v,t]) => `<option value="${v}">${t}</option>`).join(''); }
+
+  function renderLabelDropdown(preserveVal) {
+    const sel = $('label-existing');
+    const prev = preserveVal !== undefined ? preserveVal : sel.value;
+    const catalog = getCatalogLabels();
+    const opts = catalog.map(l => {
+      const nDis = l.diseases ? l.diseases.length : (l.disease_count || 0);
+      const b2bCnt = l.b2b_disease_count !== undefined ? l.b2b_disease_count : nDis;
+      return `<option value="${escapeHtml(l.label)}">${escapeHtml(l.label)} (${nDis} disease${nDis === 1 ? '' : 's'} · ${b2bCnt} in B2B)</option>`;
+    });
+    opts.push('<option value="healthy">healthy (Healthy control)</option>');
+    sel.innerHTML = opts.join('');
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  }
+
+  function renderDiseaseDropdown(preserveVal) {
+    const lbl = selectedLabel().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const catalog = getCatalogLabels();
+    const lblObj = catalog.find(l => l.label === lbl);
+    const list = lbl === 'healthy' ? ['healthy'] : (lblObj ? lblObj.diseases : []);
+    const b2bCounts = (lblObj && lblObj.b2b_recordings_by_disease) ? lblObj.b2b_recordings_by_disease : {};
+    const sel = $('disease-existing');
+    const prev = preserveVal !== undefined ? preserveVal : sel.value;
+    sel.innerHTML = list.length
+      ? list.map(d => {
+          const c = b2bCounts[d] || 0;
+          return `<option value="${escapeHtml(d)}">${escapeHtml(d)}${c ? ` (${c} B2B)` : ''}</option>`;
+        }).join('')
+      : '<option value="">No existing diseases for this label</option>';
+    if (prev && list.includes(prev)) sel.value = prev;
+
+    const existingRadio = $('disease-existing-radio');
+    existingRadio.disabled = list.length === 0;
+    if (list.length === 0 && modeVal('disease-mode') === 'existing') setMode('disease-mode', 'new');
+  }
+
+  function syncModeVisibility(applyHealthySync = false) {
+    const lMode = modeVal('label-mode');
+    $('label-new').classList.toggle('hidden', lMode !== 'new');
+    $('label-existing').classList.toggle('hidden', lMode !== 'existing');
+    $('label-new').required = lMode === 'new';
+    $('label-existing').required = lMode === 'existing';
+
+    renderDiseaseDropdown();
+    const dMode = modeVal('disease-mode');
+    $('disease-new').classList.toggle('hidden', dMode !== 'new');
+    $('disease-existing').classList.toggle('hidden', dMode !== 'existing');
+    $('disease-new').required = dMode === 'new';
+    $('disease-existing').required = dMode === 'existing';
+
+    if (applyHealthySync) {
+      const lbl = selectedLabel().toLowerCase();
+      if (lbl === 'healthy') {
+        if (dMode === 'new') $('disease-new').value = 'healthy';
+        else $('disease-existing').value = 'healthy';
+        $('diagnosis').value = 'healthy_control';
+      } else {
+        if ($('disease-new').value.trim().toLowerCase() === 'healthy') $('disease-new').value = '';
+        if ($('diagnosis').value === 'healthy_control') $('diagnosis').value = 'clinician_confirmed';
+      }
+    }
+  }
+
+  document.querySelectorAll('input[name="label-mode"]').forEach(r => r.addEventListener('change', () => {
+    if (modeVal('label-mode') === 'existing') {
+      renderLabelDropdown();
+      syncModeVisibility(true);
+    } else {
+      syncModeVisibility(false);
+      $('label-new').focus();
+    }
+  }));
+  document.querySelectorAll('input[name="disease-mode"]').forEach(r => r.addEventListener('change', () => {
+    syncModeVisibility(false);
+    if (modeVal('disease-mode') === 'new') $('disease-new').focus();
+  }));
+  $('label-existing').addEventListener('change', () => syncModeVisibility(true));
+  $('label-new').addEventListener('input', () => renderDiseaseDropdown());
+  $('disease-new').addEventListener('input', () => {
+    if ($('disease-new').value.trim().toLowerCase() === 'healthy') {
+      if (modeVal('label-mode') === 'new') $('label-new').value = 'healthy';
+      else { setMode('label-mode', 'existing'); $('label-existing').value = 'healthy'; }
+      $('diagnosis').value = 'healthy_control';
+    }
+  });
+  $('diagnosis').addEventListener('change', () => {
+    if ($('diagnosis').value === 'healthy_control') {
+      setMode('label-mode', 'existing');
+      renderLabelDropdown('healthy');
+      setMode('disease-mode', 'existing');
+      syncModeVisibility(true);
+    }
+  });
+
+  $('modality').addEventListener('change', updateTasks); updateTasks();
+  function showMessage(text, kind='ok') { const e=$('message'); e.textContent=text; e.className=kind; }
+  function escapeHtml(value) { const d=document.createElement('div'); d.textContent=value; return d.innerHTML; }
+
+  function renderStatusByLabel(state) {
+    if (!state.diseases.length) {
+      return '<p class="small">No B2B recordings uploaded yet. Existing repo labels & diseases are ready in the Existing dropdowns above—upload under any label (3+ diseases per label, 500+ recordings each) to start B2B training.</p>';
+    }
+    const minRec = state.minimum_recordings;
+    const minDis = state.minimum_diseases_per_label || 3;
+    const groups = new Map();
+    for (const d of state.diseases) {
+      const lbl = d.label || d.category;
+      if (!groups.has(lbl)) groups.set(lbl, []);
+      groups.get(lbl).push(d);
+    }
+    const sortedLabels = Array.from(groups.keys()).sort();
+    return sortedLabels.map(lbl => {
+      const items = groups.get(lbl).slice().sort((a, b) => a.disease.localeCompare(b.disease));
+      const lblReady = items.length >= minDis;
+      const rowsHtml = items.map(d => {
+        const tagClass = d.ready ? 'ready' : 'not-ready';
+        const tagText = d.ready ? 'ready to train' : (!d.label_ready ? `need ${minDis} diseases in label` : 'collecting');
+        return `<div class="train-row"><div><strong>${escapeHtml(d.disease)}</strong> <span class="tag ${tagClass}">${tagText}</span><div class="small">${d.recordings}/${minRec} recordings · ${d.participants} participants<br>${d.pairs.map(escapeHtml).join(', ')}</div></div><button ${d.ready && state.job.status !== 'running' ? '' : 'disabled'} onclick="train('${encodeURIComponent(d.disease)}')">Train model</button></div>`;
+      }).join('');
+      return `<div class="label-group"><div class="label-head"><strong>Label: ${escapeHtml(lbl)}</strong><span class="tag ${lblReady ? 'ready' : 'not-ready'}">${items.length}/${minDis} diseases${lblReady ? ' · label ready' : ''}</span></div>${rowsHtml}</div>`;
+    }).join('');
+  }
+
+  async function refresh() {
+    const r = await fetch('/api/status'); const state = await r.json();
+    latestState = state;
+    $('min-count').textContent = `${state.minimum_recordings} recordings`;
+    $('min-diseases').textContent = `${state.minimum_diseases_per_label || 3} diseases per label`;
+    $('totals').textContent = `${state.total_recordings} total recordings · ${state.labels ? state.labels.length : 0} B2B labels · ${state.healthy_recordings} healthy controls`;
+    const newKey = JSON.stringify(getCatalogLabels());
+    if (newKey !== lastSelectableKey) {
+      lastSelectableKey = newKey;
+      renderLabelDropdown();
+      renderDiseaseDropdown();
+    }
+    $('diseases').innerHTML = renderStatusByLabel(state);
+    const job = state.job;
+    $('job').innerHTML = job.status === 'idle' ? '' : `<h3>Training: ${escapeHtml(job.disease || '')} — ${escapeHtml(job.status)}</h3><pre>${escapeHtml(job.log || '')}</pre>`;
+  }
+
+  async function train(encodedDisease) { const disease=decodeURIComponent(encodedDisease); if (!confirm(`Start a training job for ${disease}?`)) return; try { const r=await fetch('/api/train',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({disease})}); const out=await r.json(); if(!r.ok) throw new Error(out.error); showMessage(out.message); refresh(); } catch(e) { showMessage(e.message,'error'); } }
+  window.train=train;
+
+  function encodeWav16k(floatSamples, srcRate) {
+    const targetRate = 16000;
+    let samples = floatSamples;
+    if (srcRate !== targetRate) {
+      const ratio = srcRate / targetRate;
+      const outLen = Math.max(1, Math.floor(floatSamples.length / ratio));
+      samples = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = floatSamples[idx] || 0;
+        const s1 = floatSamples[Math.min(idx + 1, floatSamples.length - 1)] || s0;
+        samples[i] = s0 + (s1 - s0) * frac;
+      }
+    }
+    const maxSamples = Math.floor((24 * 1024 * 1024) / 2); // stay under 25 MB upload limit
+    if (samples.length > maxSamples) samples = samples.slice(0, maxSamples);
+
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    for (let i = 0, offset = 44; i < samples.length; i++, offset += 2) {
+      const clamped = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+
+  async function toUploadAudio(file) {
+    const name = file.name || 'recording.wav';
+    // Keep lossless WAV/FLAC untouched when possible; transcode compressed formats
+    // like .m4a, .aac, .webm, .ogg, .mp3 into 16 kHz mono WAV so Python decodes cleanly.
+    if (/\.(wav|flac)$/i.test(name)) {
+      return { blob: file, name };
+    }
+    const arr = await file.arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return { blob: file, name };
+    const ctx = new Ctx();
+    try {
+      const decoded = await ctx.decodeAudioData(arr.slice(0));
+      const nCh = decoded.numberOfChannels || 1;
+      const len = decoded.length;
+      const mono = new Float32Array(len);
+      for (let c = 0; c < nCh; c++) {
+        const data = decoded.getChannelData(c);
+        for (let i = 0; i < len; i++) mono[i] += data[i] / nCh;
+      }
+      const wavBlob = encodeWav16k(mono, decoded.sampleRate);
+      return { blob: wavBlob, name: name.replace(/\.[^.]+$/, '') + '.wav' };
+    } catch {
+      return { blob: file, name };
+    } finally {
+      await ctx.close().catch(() => {});
+    }
+  }
+
+  $('upload-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const file=$('audio').files[0]; if(!file) return;
+    const lbl = selectedLabel();
+    const dis = selectedDisease();
+    if (!lbl || !dis) { showMessage('Please select or type both a label and a disease.', 'error'); return; }
+    $('upload').disabled=true; showMessage('Decoding and saving recording…');
+    try {
+      const prepared = await toUploadAudio(file);
+      const h={'X-Filename':prepared.name,'X-Disease':dis,'X-Category':lbl,'X-Participant-Id':$('participant').value,'X-Age':$('age').value,'X-Sex':$('sex').value,'X-Modality':$('modality').value,'X-Task':$('task').value,'X-Device-Type':$('device').value,'X-Language':$('language').value,'X-Diagnosis-Status':$('diagnosis').value,'X-Research-Consent':$('consent').checked?'yes':'no'};
+      const r=await fetch('/api/recordings',{method:'POST',headers:h,body:prepared.blob});
+      const out=await r.json();
+      if(!r.ok) throw new Error(out.error);
+      showMessage('Recording saved under disease folder. Counts updated.');
+      $('audio').value='';
+      lastSelectableKey = '';
+      await refresh();
+      syncModeVisibility(false);
+    } catch(e) { showMessage(e.message,'error'); }
+    finally { $('upload').disabled=false; }
+  });
+  syncModeVisibility(false);
+  refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>
