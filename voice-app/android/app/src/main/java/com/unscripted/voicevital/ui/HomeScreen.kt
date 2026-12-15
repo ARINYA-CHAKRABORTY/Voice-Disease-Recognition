@@ -120,7 +120,7 @@ fun HomeScreen(controller: AppController) {
             .background(MaterialTheme.colorScheme.background),
     ) {
         ScreenBar(
-            title = "Voice Check",
+            title = "VoiceMed",
             actions = {
                 AppleStatusPill(
                     text = statusLabel,

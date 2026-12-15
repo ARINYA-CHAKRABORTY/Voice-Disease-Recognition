@@ -1,6 +1,6 @@
-> **Version 1.0.5** See [current provisioning and signing instructions](RUN_UPDATED.md). External storage is only a temporary import location on trusted devices. Keep the model off devices you do not control. The demo build uses local development signing and is unsuitable for public release.
+> **Version 1.0.6** See [current provisioning and signing instructions](RUN_UPDATED.md). External storage is only a temporary import location on trusted devices. Keep the model off devices you do not control. The demo build uses local development signing and is unsuitable for public release.
 
-# Voice as a Vital Sign - offline Android screening app
+# VoiceMed - offline Android screening app
 
 An Android app that scores voice and heart-sound recordings **on the phone**, with no
 internet and no laptop. It uses the trained research models from `../speech-disease`
